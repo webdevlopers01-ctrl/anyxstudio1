@@ -10,7 +10,7 @@ import { games, projectStages, shopCategories } from "@/lib/data";
 export default function Admin() {
   const supabase = createClient();
   const [ready, setReady] = useState(false);
-  const [role, setRole] = useState<"owner" | "admin" | "artist">("artist");
+  const [role, setRole] = useState<string>("artist");
   const [clients, setClients] = useState<any[]>([]);
   const [artists, setArtists] = useState<any[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
@@ -24,8 +24,8 @@ export default function Admin() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { location.href = "/login"; return; }
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-    if (profile?.role !== "owner" && profile?.role !== "admin") { location.href = profile?.role === "artist" ? "/artist" : "/customer"; return; }
-    setRole(profile.role); setReady(true);
+    if (!["owner", "admin", "manager", "store_manager", "support"].includes(profile?.role || "")) { location.href = ["artist", "designer", "vfx_artist"].includes(profile?.role || "") ? "/artist" : "/customer"; return; }
+    setRole(profile?.role || "admin"); setReady(true);
     const [clientResult, artistResult, projectResult, requestResult, productResult] = await Promise.all([
       supabase.from("clients").select("*").order("created_at", { ascending: false }),
       supabase.from("profiles").select("*").eq("role", "artist"),
@@ -42,7 +42,7 @@ export default function Admin() {
   const addProduct = async (event: React.FormEvent) => { event.preventDefault(); const { data: product, error } = await supabase.from("products").insert({ name: productName, price: Number(price), category, game, product_type: productType, description: productType === "package" ? "Digital creative package." : "Digital creative asset pack.", status: "published" }).select("id").single(); if (error) { alert(error.message); return; } if (productType === "package" && packageItems.trim()) { await supabase.from("product_items").insert(packageItems.split("\n").map((name, index) => ({ product_id: product.id, name: name.trim(), sort_order: index })).filter(item => item.name)); } setProductName(""); setPrice(""); setPackageItems(""); load(); };
 
   if (!ready) return <main className="min-h-screen grid place-items-center"><span className="muted">Loading ANYX Control Center...</span></main>;
-  const workspace = role === "owner" ? "Owner workspace" : "Admin workspace";
+  const workspace = role === "owner" ? "Owner workspace" : role === "admin" ? "Admin workspace" : "Studio workspace";
   return <main className="control-shell"><div className="container py-7">
     <header className="control-head"><div><span className="section-label">{workspace}</span><h1>ANYX Control Center</h1><p>{role === "owner" ? "Lead the team, roles, projects and storefront." : "Manage assigned studio operations and project delivery."}</p></div><div className="flex items-center gap-2"><button className="icon-button" aria-label="Notifications"><Bell size={17} /></button><LogoutButton /></div></header>
     <nav className="control-nav"><span className="is-active">Overview</span><span>Projects</span><span>Customers</span><span>Orders</span><span>Products</span><span>{role === "owner" ? "Team roles" : "Team"}</span><span>Analytics</span><span>Activity</span></nav>

@@ -12,8 +12,8 @@ export default function Artist() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { location.href = "/login"; return; }
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-    if (profile?.role === "owner" || profile?.role === "admin") { location.href = "/admin"; return; }
-    if (profile?.role !== "artist") { location.href = "/customer"; return; }
+    if (["owner", "admin", "manager", "store_manager", "support"].includes(profile?.role || "")) { location.href = "/admin"; return; }
+    if (!["artist", "designer", "vfx_artist"].includes(profile?.role || "")) { location.href = "/customer"; return; }
     const { data } = await supabase.from("tasks").select("*").order("deadline", { ascending: true });
     setTasks(data || []); setLoading(false);
   };
