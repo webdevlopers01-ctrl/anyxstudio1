@@ -1,14 +1,16 @@
 "use client";
 
 import { ImagePlus, Plus, X } from "lucide-react";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type WorkPost = { id: string; title: string; category: string; description: string; media_url: string | null; created_at: string };
 const elevatedRoles = new Set(["owner", "admin", "artist"]);
 
 export function WorkPosts() {
-  const supabase = createClient();
+  // Keep one browser client for the lifetime of this component. Recreating it on
+  // every render can trigger duplicate loading requests on slower devices.
+  const supabase = useMemo(() => createClient(), []);
   const [posts, setPosts] = useState<WorkPost[]>([]);
   const [canPost, setCanPost] = useState(false);
   const [open, setOpen] = useState(false);
@@ -19,6 +21,7 @@ export function WorkPosts() {
   const [category, setCategory] = useState("Creative work");
   const [description, setDescription] = useState("");
   const [mediaUrl, setMediaUrl] = useState("");
+  const [setupMissing, setSetupMissing] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -26,7 +29,11 @@ export function WorkPosts() {
         supabase.from("work_posts").select("id,title,category,description,media_url,created_at").order("created_at", { ascending: false }),
         supabase.auth.getUser(),
       ]);
-      if (!postResult.error) setPosts(postResult.data || []);
+      if (postResult.error) {
+        setSetupMissing(postResult.error.code === "42P01" || postResult.error.message.toLowerCase().includes("work_posts"));
+      } else {
+        setPosts(postResult.data || []);
+      }
       const user = userResult.data.user;
       if (user) {
         const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
@@ -43,9 +50,15 @@ export function WorkPosts() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setError("Please sign in with your studio account."); setSaving(false); return; }
     const { data, error: insertError } = await supabase.from("work_posts").insert({ author_id: user.id, title, category, description, media_url: mediaUrl || null }).select("id,title,category,description,media_url,created_at").single();
-    if (insertError) { setError(insertError.message.includes("work_posts") ? "Work posting needs the latest database migration." : insertError.message); setSaving(false); return; }
+    if (insertError) {
+      const migrationMissing = insertError.code === "42P01" || insertError.message.toLowerCase().includes("work_posts");
+      setSetupMissing(migrationMissing);
+      setError(migrationMissing ? "Work posting is being set up. Please apply the Work Posts database migration, then try again." : insertError.message);
+      setSaving(false);
+      return;
+    }
     setPosts(items => [data, ...items]); setTitle(""); setCategory("Creative work"); setDescription(""); setMediaUrl(""); setOpen(false); setSaving(false);
   };
 
-  return <section className="anyx-community-work"><div className="container"><div className="community-work-head"><div><span>STUDIO SUBMISSIONS</span><h2>Fresh work from<br/><em>the ANYX floor.</em></h2></div>{canPost && <button className="work-post-button" onClick={() => setOpen(true)}><Plus size={17}/> Post work</button>}</div>{loading ? <p className="community-work-loading">Loading studio work…</p> : posts.length ? <div className="community-work-grid">{posts.map(post => <article className="community-work-card" key={post.id}>{post.media_url ? <img src={post.media_url} alt={post.title} /> : <div className="community-work-placeholder"><ImagePlus size={27}/><span>ANYX WORK</span></div>}<div><span>{post.category}</span><h3>{post.title}</h3>{post.description && <p>{post.description}</p>}<small>ANYX Studio</small></div></article>)}</div> : <div className="community-work-empty"><ImagePlus size={24}/><p>New studio work will land here soon.</p></div>}</div>{open && <div className="work-post-modal" role="dialog" aria-modal="true" aria-label="Post work"><form onSubmit={submit}><div className="work-post-modal-head"><div><span>STUDIO WORK</span><h2>Post your work</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="Close"><X size={20}/></button></div><label>Work title<input className="input" required maxLength={100} value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. Valorant championship reveal" /></label><label>Category<input className="input" required maxLength={60} value={category} onChange={event => setCategory(event.target.value)} placeholder="GFX, VFX, Motion…" /></label><label>Image URL <small>Optional</small><input className="input" type="url" value={mediaUrl} onChange={event => setMediaUrl(event.target.value)} placeholder="https://…" /></label><label>About this work<textarea className="input" maxLength={700} value={description} onChange={event => setDescription(event.target.value)} placeholder="Short creative context" /></label>{error && <p className="work-post-error">{error}</p>}<button className="btn btn-primary" disabled={saving}>{saving ? "Publishing…" : "Publish work"}</button></form></div>}</section>;
+  return <section className="anyx-community-work"><div className="container"><div className="community-work-head"><div><span>STUDIO SUBMISSIONS</span><h2>Fresh work from<br/><em>the ANYX floor.</em></h2></div>{canPost && <button className="work-post-button" onClick={() => setOpen(true)}><Plus size={17}/> Post work</button>}</div>{loading ? <p className="community-work-loading">Loading studio work…</p> : setupMissing ? <div className="community-work-empty"><ImagePlus size={24}/><p>Studio work is being connected. Please apply the Work Posts database migration to activate publishing.</p></div> : posts.length ? <div className="community-work-grid">{posts.map(post => <article className="community-work-card" key={post.id}>{post.media_url ? <img src={post.media_url} alt={post.title} onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="community-work-placeholder"><ImagePlus size={27}/><span>ANYX WORK</span></div>}<div><span>{post.category}</span><h3>{post.title}</h3>{post.description && <p>{post.description}</p>}<small>ANYX Studio</small></div></article>)}</div> : <div className="community-work-empty"><ImagePlus size={24}/><p>New studio work will land here soon.</p></div>}</div>{open && <div className="work-post-modal" role="dialog" aria-modal="true" aria-label="Post work"><form onSubmit={submit}><div className="work-post-modal-head"><div><span>STUDIO WORK</span><h2>Post your work</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="Close"><X size={20}/></button></div><label>Work title<input className="input" required minLength={2} maxLength={100} value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. Valorant championship reveal" /></label><label>Category<input className="input" required minLength={2} maxLength={60} value={category} onChange={event => setCategory(event.target.value)} placeholder="GFX, VFX, Motion…" /></label><label>Image URL <small>Optional</small><input className="input" type="url" maxLength={1200} value={mediaUrl} onChange={event => setMediaUrl(event.target.value)} placeholder="https://…" /></label><label>About this work<textarea className="input" maxLength={700} value={description} onChange={event => setDescription(event.target.value)} placeholder="Short creative context" /></label>{error && <p className="work-post-error">{error}</p>}<button className="btn btn-primary" disabled={saving || setupMissing}>{saving ? "Publishing…" : "Publish work"}</button></form></div>}</section>;
 }
