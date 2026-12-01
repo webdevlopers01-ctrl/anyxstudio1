@@ -30,7 +30,7 @@ export default async function Home() {
 
     <section id="drops" className="anyx-home-selling"><div className="container"><div className="anyx-home-selling-head"><span>THE ANYX DROP</span><h2>Pick your next<br/><em>creative upgrade.</em></h2><p>Ready-to-use GFX, VFX and stream assets—built to make the next post hit harder.</p></div><ShopCatalog products={products || []}/></div></section>
 
-    <section className="anyx-showcase-actions" data-scrollfx><p data-scrollfx-child>Want instant packs or a custom creative direction?</p><div data-scrollfx-child><Link href="#drops" className="anyx-ref-primary">Explore drops <ArrowUpRight size={17}/></Link><Link href="/contact" prefetch={false} className="anyx-showcase-order">Customized work order <ArrowRight size={17}/></Link></div></section>
+    <section className="anyx-showcase-actions" data-scrollfx><p data-scrollfx-child>Want instant packs or a custom creative direction?</p><div data-scrollfx-child><Link href="#drops" className="anyx-ref-primary">Explore drops <ArrowUpRight size={17}/></Link><Link href="/contact" prefetch className="anyx-showcase-order">Customized work order <ArrowRight size={17}/></Link></div></section>
 
     <section className="anyx-ref-games"><span>BUILT FOR</span>{games.map(game=><b key={game}>{game}</b>)}</section>
   </main>;
