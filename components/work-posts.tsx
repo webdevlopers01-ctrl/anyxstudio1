@@ -1,7 +1,7 @@
 "use client";
 
 import { ImagePlus, Plus, X } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type WorkPost = { id: string; title: string; category: string; description: string; media_url: string | null; created_at: string };
@@ -21,6 +21,7 @@ export function WorkPosts() {
   const [category, setCategory] = useState("Creative work");
   const [description, setDescription] = useState("");
   const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [setupMissing, setSetupMissing] = useState(false);
 
   useEffect(() => {
@@ -49,7 +50,16 @@ export function WorkPosts() {
     setSaving(true); setError("");
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setError("Please sign in with your studio account."); setSaving(false); return; }
-    const { data, error: insertError } = await supabase.from("work_posts").insert({ author_id: user.id, title, category, description, media_url: mediaUrl || null }).select("id,title,category,description,media_url,created_at").single();
+    let uploadedMediaUrl = mediaUrl.trim() || null;
+    if (mediaFile) {
+      if (!["image/jpeg", "image/png", "image/webp", "video/mp4"].includes(mediaFile.type) || mediaFile.size > 50 * 1024 * 1024) { setError("Use JPG, PNG, WebP or MP4 files under 50 MB."); setSaving(false); return; }
+      const safeName = mediaFile.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+      const path = `${user.id}/${crypto.randomUUID()}-${safeName}`;
+      const { error: uploadError } = await supabase.storage.from("work-media").upload(path, mediaFile, { contentType: mediaFile.type, upsert: false });
+      if (uploadError) { setError("Image upload could not be completed. Please try again."); setSaving(false); return; }
+      uploadedMediaUrl = supabase.storage.from("work-media").getPublicUrl(path).data.publicUrl;
+    }
+    const { data, error: insertError } = await supabase.from("work_posts").insert({ author_id: user.id, title, category, description, media_url: uploadedMediaUrl }).select("id,title,category,description,media_url,created_at").single();
     if (insertError) {
       const migrationMissing = insertError.code === "42P01" || insertError.message.toLowerCase().includes("work_posts");
       setSetupMissing(migrationMissing);
@@ -57,8 +67,9 @@ export function WorkPosts() {
       setSaving(false);
       return;
     }
-    setPosts(items => [data, ...items]); setTitle(""); setCategory("Creative work"); setDescription(""); setMediaUrl(""); setOpen(false); setSaving(false);
+    setPosts(items => [data, ...items]); setTitle(""); setCategory("Creative work"); setDescription(""); setMediaUrl(""); setMediaFile(null); setOpen(false); setSaving(false);
   };
 
-  return <section className="anyx-community-work"><div className="container"><div className="community-work-head"><div><span>STUDIO SUBMISSIONS</span><h2>Fresh work from<br/><em>the ANYX floor.</em></h2></div>{canPost && <button className="work-post-button" onClick={() => setOpen(true)}><Plus size={17}/> Post work</button>}</div>{loading ? <p className="community-work-loading">Loading studio work…</p> : setupMissing ? <div className="community-work-empty"><ImagePlus size={24}/><p>Studio work is being connected. Please apply the Work Posts database migration to activate publishing.</p></div> : posts.length ? <div className="community-work-grid">{posts.map(post => <article className="community-work-card" key={post.id}>{post.media_url ? <img src={post.media_url} alt={post.title} onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="community-work-placeholder"><ImagePlus size={27}/><span>ANYX WORK</span></div>}<div><span>{post.category}</span><h3>{post.title}</h3>{post.description && <p>{post.description}</p>}<small>ANYX Studio</small></div></article>)}</div> : <div className="community-work-empty"><ImagePlus size={24}/><p>New studio work will land here soon.</p></div>}</div>{open && <div className="work-post-modal" role="dialog" aria-modal="true" aria-label="Post work"><form onSubmit={submit}><div className="work-post-modal-head"><div><span>STUDIO WORK</span><h2>Post your work</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="Close"><X size={20}/></button></div><label>Work title<input className="input" required minLength={2} maxLength={100} value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. Valorant championship reveal" /></label><label>Category<input className="input" required minLength={2} maxLength={60} value={category} onChange={event => setCategory(event.target.value)} placeholder="GFX, VFX, Motion…" /></label><label>Image URL <small>Optional</small><input className="input" type="url" maxLength={1200} value={mediaUrl} onChange={event => setMediaUrl(event.target.value)} placeholder="https://…" /></label><label>About this work<textarea className="input" maxLength={700} value={description} onChange={event => setDescription(event.target.value)} placeholder="Short creative context" /></label>{error && <p className="work-post-error">{error}</p>}<button className="btn btn-primary" disabled={saving || setupMissing}>{saving ? "Publishing…" : "Publish work"}</button></form></div>}</section>;
+  const chooseMedia = (event: ChangeEvent<HTMLInputElement>) => { setMediaFile(event.target.files?.[0] || null); setError(""); };
+  return <section className="anyx-community-work"><div className="container"><div className="community-work-head"><div><span>STUDIO SUBMISSIONS</span><h2>Fresh work from<br/><em>the ANYX floor.</em></h2></div>{canPost && <button className="work-post-button" onClick={() => setOpen(true)}><Plus size={17}/> Post work</button>}</div>{loading ? <p className="community-work-loading">Loading studio work…</p> : setupMissing ? <div className="community-work-empty"><ImagePlus size={24}/><p>Studio work is being connected. Please apply the Work Posts database migration to activate publishing.</p></div> : posts.length ? <div className="community-work-grid">{posts.map(post => <article className="community-work-card" key={post.id}>{post.media_url ? <img src={post.media_url} alt={post.title} onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="community-work-placeholder"><ImagePlus size={27}/><span>ANYX WORK</span></div>}<div><span>{post.category}</span><h3>{post.title}</h3>{post.description && <p>{post.description}</p>}<small>ANYX Studio</small></div></article>)}</div> : <div className="community-work-empty"><ImagePlus size={24}/><p>New studio work will land here soon.</p></div>}</div>{open && <div className="work-post-modal" role="dialog" aria-modal="true" aria-label="Post work"><form onSubmit={submit}><div className="work-post-modal-head"><div><span>STUDIO WORK</span><h2>Post your work</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="Close"><X size={20}/></button></div><label>Work title<input className="input" required minLength={2} maxLength={100} value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. Valorant championship reveal" /></label><label>Category<input className="input" required minLength={2} maxLength={60} value={category} onChange={event => setCategory(event.target.value)} placeholder="GFX, VFX, Motion…" /></label><label>Upload image or video <small>Optional · JPG, PNG, WebP or MP4 · 50 MB max</small><input className="input" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" onChange={chooseMedia} /></label><label>Image URL <small>Optional alternative</small><input className="input" type="url" maxLength={1200} value={mediaUrl} onChange={event => setMediaUrl(event.target.value)} placeholder="https://…" disabled={Boolean(mediaFile)} /></label><label>About this work<textarea className="input" maxLength={700} value={description} onChange={event => setDescription(event.target.value)} placeholder="Short creative context" /></label>{error && <p className="work-post-error">{error}</p>}<button className="btn btn-primary" disabled={saving || setupMissing}>{saving ? "Publishing…" : "Publish work"}</button></form></div>}</section>;
 }
