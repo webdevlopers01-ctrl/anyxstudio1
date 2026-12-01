@@ -480,3 +480,15 @@ footer{background:var(--anyx-blue)!important;color:#fff!important;border:0!impor
 .anyx-roaming-rocket:after{content:"";position:absolute;z-index:-1;left:-44px;top:34px;width:68px;height:30px;border-radius:50%;background:radial-gradient(circle at 88% 50%,rgba(255,255,255,.98) 0 12%,transparent 15%),radial-gradient(circle at 65% 35%,rgba(151,207,255,.94) 0 23%,transparent 27%),radial-gradient(circle at 37% 60%,rgba(88,167,244,.78) 0 27%,transparent 31%),radial-gradient(circle at 10% 43%,rgba(207,235,255,.62) 0 30%,transparent 34%);filter:blur(.35px) drop-shadow(0 0 7px rgba(51,146,255,.72));transform-origin:right center;animation:anyx-rocket-smoke 1s ease-out infinite}
 @keyframes anyx-rocket-smoke{0%{opacity:1;transform:rotate(-14deg) scale(.62) translateX(12px)}100%{opacity:.22;transform:rotate(-14deg) scale(1.3) translateX(-9px)}}
 @media(max-width:720px){.anyx-roaming-rocket{z-index:55;width:52px;height:52px;font-size:36px;filter:drop-shadow(0 6px 10px rgba(1,75,170,.25))}.anyx-roaming-rocket:after{left:-36px;top:28px;width:55px;height:25px}}
+
+/* Performance guardrails: retain the signature motion while lowering continuous GPU work. */
+@media (min-width:721px){
+  .anyx-showcase-track{animation-duration:60s!important}
+  .anyx-showcase-row.row-1 .anyx-showcase-track{animation-duration:68s!important}
+  .anyx-showcase-row.row-2 .anyx-showcase-track{animation-duration:64s!important}
+  .anyx-roaming-rocket:after{animation:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .anyx-showcase-track,.anyx-roaming-rocket:after{animation:none!important}
+  .anyx-roaming-rocket{transition:none!important}
+}
