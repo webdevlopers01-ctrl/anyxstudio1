@@ -8,7 +8,7 @@ const navigation = [
   ["/", "Home", Home],
   ["/services", "Services", Sparkles],
   ["/portfolio", "Work", Images],
-  ["/shop", "Shop", ShoppingBag],
+  ["/#drops", "Shop", ShoppingBag],
   ["/about", "About", BriefcaseBusiness],
 ] as const;
 
