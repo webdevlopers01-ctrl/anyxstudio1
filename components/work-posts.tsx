@@ -1,0 +1,51 @@
+"use client";
+
+import { ImagePlus, Plus, X } from "lucide-react";
+import { FormEvent, useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+type WorkPost = { id: string; title: string; category: string; description: string; media_url: string | null; created_at: string };
+const elevatedRoles = new Set(["owner", "admin", "artist"]);
+
+export function WorkPosts() {
+  const supabase = createClient();
+  const [posts, setPosts] = useState<WorkPost[]>([]);
+  const [canPost, setCanPost] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("Creative work");
+  const [description, setDescription] = useState("");
+  const [mediaUrl, setMediaUrl] = useState("");
+
+  useEffect(() => {
+    const load = async () => {
+      const [postResult, userResult] = await Promise.all([
+        supabase.from("work_posts").select("id,title,category,description,media_url,created_at").order("created_at", { ascending: false }),
+        supabase.auth.getUser(),
+      ]);
+      if (!postResult.error) setPosts(postResult.data || []);
+      const user = userResult.data.user;
+      if (user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+        setCanPost(Boolean(profile?.role && elevatedRoles.has(profile.role)));
+      }
+      setLoading(false);
+    };
+    load();
+  }, [supabase]);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setSaving(true); setError("");
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setError("Please sign in with your studio account."); setSaving(false); return; }
+    const { data, error: insertError } = await supabase.from("work_posts").insert({ author_id: user.id, title, category, description, media_url: mediaUrl || null }).select("id,title,category,description,media_url,created_at").single();
+    if (insertError) { setError(insertError.message.includes("work_posts") ? "Work posting needs the latest database migration." : insertError.message); setSaving(false); return; }
+    setPosts(items => [data, ...items]); setTitle(""); setCategory("Creative work"); setDescription(""); setMediaUrl(""); setOpen(false); setSaving(false);
+  };
+
+  return <section className="anyx-community-work"><div className="container"><div className="community-work-head"><div><span>STUDIO SUBMISSIONS</span><h2>Fresh work from<br/><em>the ANYX floor.</em></h2></div>{canPost && <button className="work-post-button" onClick={() => setOpen(true)}><Plus size={17}/> Post work</button>}</div>{loading ? <p className="community-work-loading">Loading studio work…</p> : posts.length ? <div className="community-work-grid">{posts.map(post => <article className="community-work-card" key={post.id}>{post.media_url ? <img src={post.media_url} alt={post.title} /> : <div className="community-work-placeholder"><ImagePlus size={27}/><span>ANYX WORK</span></div>}<div><span>{post.category}</span><h3>{post.title}</h3>{post.description && <p>{post.description}</p>}<small>ANYX Studio</small></div></article>)}</div> : <div className="community-work-empty"><ImagePlus size={24}/><p>New studio work will land here soon.</p></div>}</div>{open && <div className="work-post-modal" role="dialog" aria-modal="true" aria-label="Post work"><form onSubmit={submit}><div className="work-post-modal-head"><div><span>STUDIO WORK</span><h2>Post your work</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="Close"><X size={20}/></button></div><label>Work title<input className="input" required maxLength={100} value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. Valorant championship reveal" /></label><label>Category<input className="input" required maxLength={60} value={category} onChange={event => setCategory(event.target.value)} placeholder="GFX, VFX, Motion…" /></label><label>Image URL <small>Optional</small><input className="input" type="url" value={mediaUrl} onChange={event => setMediaUrl(event.target.value)} placeholder="https://…" /></label><label>About this work<textarea className="input" maxLength={700} value={description} onChange={event => setDescription(event.target.value)} placeholder="Short creative context" /></label>{error && <p className="work-post-error">{error}</p>}<button className="btn btn-primary" disabled={saving}>{saving ? "Publishing…" : "Publish work"}</button></form></div>}</section>;
+}
