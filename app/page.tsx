@@ -12,7 +12,7 @@ export default async function Home() {
   ];
   const rows = [gallery, [...gallery].reverse(), [...gallery.slice(2), ...gallery.slice(0,2)]];
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
-  const { data: products } = await supabase.from("products").select("id,name,description,category,price,product_type").eq("status", "published").order("created_at", { ascending: false });
+  const { data: products } = await supabase.from("products").select("id,name,description,category,game,price,product_type").eq("status", "published").order("created_at", { ascending: false });
   return <main className="anyx-reference-home">
     <section className="anyx-ref-hero" data-scrollfx="hero">
       <div className="anyx-ref-haze haze-one"/><div className="anyx-ref-haze haze-two"/><div className="anyx-ref-haze haze-three"/>
