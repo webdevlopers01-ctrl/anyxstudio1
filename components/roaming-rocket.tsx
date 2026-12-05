@@ -5,8 +5,8 @@ import { useEffect, useRef } from "react";
 const EDGE = 14;
 const MOVE_COOLDOWN_MS = 520;
 const IDLE_MOVE_MS = 2800;
-const SCROLL_TRAVEL = "1.75s";
-const IDLE_TRAVEL = "4.2s";
+const SCROLL_TRAVEL = "3.1s";
+const IDLE_TRAVEL = "4.8s";
 
 export function RoamingRocket() {
   const rocketRef = useRef<HTMLSpanElement>(null);
