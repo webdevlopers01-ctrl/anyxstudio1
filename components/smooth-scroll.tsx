@@ -13,7 +13,8 @@ export function SmoothScroll() {
 
     const animate = () => {
       const current = window.scrollY;
-      const next = current + (target - current) * 0.14;
+      // Keep the wheel response close to native speed while easing the motion.
+      const next = current + (target - current) * 0.34;
       if (Math.abs(target - current) < 0.6) {
         window.scrollTo(0, target);
         frame = 0;
