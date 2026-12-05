@@ -1,11 +1,13 @@
 import Link from "next/link";
 
 export function SiteFooter(){
+  const email = process.env.NEXT_PUBLIC_STUDIO_EMAIL;
+  const phone = process.env.NEXT_PUBLIC_STUDIO_PHONE;
   return (
     <footer className="border-t border-white/[.07] mt-20">
       <div className="container py-14 grid md:grid-cols-[1.4fr_.6fr_.8fr] gap-10">
         <div>
-          <div className="font-black tracking-[-.05em] text-lg"><span className="text-violet-400">ANYX</span> STUDIO</div>
+          <Link href="/" className="font-black tracking-[-.05em] text-lg"><span className="text-violet-400">ANYX</span> STUDIO</Link>
           <p className="muted mt-4 max-w-sm text-sm leading-7">A gaming creative studio for teams, creators and competitive communities. Posters, GFX, VFX, motion and digital assets—built to play loud.</p>
         </div>
         <div>
@@ -18,7 +20,7 @@ export function SiteFooter(){
         </div>
         <div>
           <div className="font-bold text-sm mb-4">Connect</div>
-          <p className="text-sm leading-6 text-zinc-500">Instagram · Discord · YouTube<br/>Custom work and digital packs are handled directly by the studio.</p>
+          <div className="grid gap-2 text-sm leading-6 text-zinc-500">{phone && <a href={`tel:${phone}`}>{phone}</a>}{email && <a href={`mailto:${email}`}>{email}</a>}<Link href="/contact">Start a custom project</Link><Link href="/login">Customer login</Link></div>
         </div>
       </div>
       <div className="container border-t border-white/[.06] py-5 text-xs text-zinc-600 flex flex-col sm:flex-row gap-2 justify-between">
