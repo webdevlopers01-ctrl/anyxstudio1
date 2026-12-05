@@ -492,3 +492,6 @@ footer{background:var(--anyx-blue)!important;color:#fff!important;border:0!impor
   .anyx-showcase-track,.anyx-roaming-rocket:after{animation:none!important}
   .anyx-roaming-rocket{transition:none!important}
 }
+
+.community-work-card video{display:block;width:100%;height:220px;object-fit:cover;background:#013b85}
+@media(max-width:720px){.community-work-card video{height:200px}}
