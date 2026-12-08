@@ -1,0 +1,24 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowUpRight, Download, LayoutDashboard, LogIn, PackageCheck, ShoppingBag } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+export function CustomerHomeActions() {
+  const [customer, setCustomer] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const client = createClient();
+    client.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) { setCustomer(false); return; }
+      const { data } = await client.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      setCustomer(!data?.role || data.role === "customer");
+    });
+  }, []);
+
+  if (customer === null) return <div className="anyx-ref-hero-actions" aria-hidden="true" />;
+  if (!customer) return <div className="anyx-ref-hero-actions"><Link href="/contact" className="anyx-ref-primary">Start a project <ArrowUpRight size={17}/></Link><Link href="/login" className="anyx-ref-text-link"><LogIn size={16}/> Customer login</Link></div>;
+
+  return <><div className="anyx-ref-hero-actions"><Link href="/contact" className="anyx-ref-primary">Custom order <ArrowUpRight size={17}/></Link><Link href="/customer" className="anyx-ref-text-link"><LayoutDashboard size={16}/> My workspace</Link></div><aside className="customer-home-controls" aria-label="Customer shortcuts"><span>YOUR ANYX</span><Link href="/customer#inventory"><ShoppingBag size={15}/> Inventory</Link><Link href="/customer#pending-orders"><PackageCheck size={15}/> Pending orders</Link><Link href="/customer#purchased-assets"><Download size={15}/> Purchased assets</Link><Link href="/customer#my-products"><LayoutDashboard size={15}/> My products</Link></aside></>;
+}
