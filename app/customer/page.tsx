@@ -22,8 +22,9 @@ export default function Customer() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { location.href = "/login"; return; }
     const { data: profile } = await supabase.from("profiles").select("full_name,role").eq("id", user.id).maybeSingle();
-    if (profile?.role !== "customer") { location.href = profile?.role === "artist" ? "/artist" : "/admin"; return; }
-    setName(profile.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Customer");
+    const role = profile?.role || "customer";
+    if (role !== "customer") { location.href = ["artist", "designer", "vfx_artist"].includes(role) ? "/artist" : "/admin"; return; }
+    setName(profile?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Customer");
     const [ordersResult, wishlistResult, requestsResult, ownedItemsResult] = await Promise.all([
       supabase.from("orders").select("id,amount,status,created_at,order_items(product_name,quantity)").eq("customer_id", user.id).order("created_at", { ascending: false }),
       supabase.from("wishlists").select("id,product_id,products(name,category,price)").eq("customer_id", user.id).order("created_at", { ascending: false }),

@@ -1,26 +1,14 @@
+"use client";
+
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck, ShoppingBag, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
 import { LoginButton } from "@/components/login-button";
+import { createClient } from "@/lib/supabase/client";
 
 export default function Login() {
-  return <main className="anyx-login-shell">
-    <div className="anyx-login-grid" aria-hidden="true" />
-    <section className="anyx-login-intro">
-      <span>ANYX STUDIO / ACCESS</span>
-      <h1>MAKE<br />THE WORK<br /><em>MATTER.</em></h1>
-      <p>One secure place for customers, studio owners, admins and creative workers.</p>
-      <div><b>GFX</b><b>VFX</b><b>MOTION</b></div>
-    </section>
-    <section className="anyx-login-panel">
-      <Link href="/" className="anyx-login-brand"><span>ANYX</span><b>STUDIO</b></Link>
-      <div className="anyx-login-card">
-        <span className="anyx-login-kicker">PRIVATE WORKSPACE</span>
-        <h2>Welcome back.</h2>
-        <p>Sign in to view your orders, projects, downloads and role-based studio tools.</p>
-        <LoginButton />
-        <small><ShieldCheck size={14} /> Secure Google sign-in. Your workspace opens based on your role.</small>
-      </div>
-      <Link href="/" className="anyx-login-exit">← Back to ANYX Studio</Link>
-    </section>
-  </main>;
+  const [checking, setChecking] = useState(true);
+  useEffect(() => { createClient().auth.getUser().then(({ data: { user } }) => { if (user) window.location.replace("/customer"); else setChecking(false); }); }, []);
+  if (checking) return <main className="customer-login-shell"><span className="customer-login-loading">Checking your customer account…</span></main>;
+  return <main className="customer-login-shell"><div className="customer-login-grid" aria-hidden="true"/><section className="customer-login-card"><Link href="/" className="customer-login-brand">ANYX <span>STUDIO</span></Link><span className="section-label">CUSTOMER ACCESS</span><h1>Your creative<br/><em>workspace.</em></h1><p>Sign in to track custom projects, orders, downloads and saved assets—all in one place.</p><LoginButton next="/customer" label="Continue with Google"/><small><ShieldCheck size={14}/> Secure sign-in for ANYX customers.</small><div className="customer-login-links"><Link href="/shop"><ShoppingBag size={15}/> Visit shop</Link><Link href="/contact"><Sparkles size={15}/> Start a project <ArrowRight size={15}/></Link></div></section></main>;
 }
