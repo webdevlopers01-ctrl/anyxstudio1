@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const response = NextResponse.redirect(new URL("/dashboard", url.origin));
+  const next = url.searchParams.get("next") === "/admin" ? "/admin" : "/customer";
+  const response = NextResponse.redirect(new URL(next, url.origin));
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
