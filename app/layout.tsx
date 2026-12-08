@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body><RouteMeta/><div className="global-bg" aria-hidden="true"><div className="global-bg-overlay"/><div className="global-bg-wind"/><div className="global-bg-wind-two"/></div><RoamingRocket/><SiteHeader/><CustomerQuickControls/>{children}<SiteFooter/></body></html>;
+  return <html lang="en"><body><RouteMeta/><div className="global-bg" aria-hidden="true"><div className="global-bg-overlay"/><div className="global-bg-wind"/><div className="global-bg-wind-two"/></div><RoamingRocket/><SiteHeader/>{children}<SiteFooter/><CustomerQuickControls/></body></html>;
 }
