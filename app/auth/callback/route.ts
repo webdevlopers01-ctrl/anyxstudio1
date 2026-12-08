@@ -1,1 +1,28 @@
-import {NextResponse} from "next/server";import {createClient} from "@/lib/supabase/server";export async function GET(req:Request){const u=new URL(req.url);const code=u.searchParams.get("code");if(code)await (await createClient()).auth.exchangeCodeForSession(code);return NextResponse.redirect(new URL("/dashboard",u.origin))}
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse } from "next/server";
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const response = NextResponse.redirect(new URL("/dashboard", url.origin));
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.headers.get("cookie")?.split(/;\s*/).filter(Boolean).map((cookie) => {
+            const index = cookie.indexOf("=");
+            return { name: cookie.slice(0, index), value: cookie.slice(index + 1) };
+          }) || [];
+        },
+        setAll(cookies) {
+          cookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
+      },
+    },
+  );
+
+  const code = url.searchParams.get("code");
+  if (code) await supabase.auth.exchangeCodeForSession(code);
+  return response;
+}
