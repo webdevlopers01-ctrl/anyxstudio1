@@ -7,10 +7,14 @@ export function LoginButton({ next = "/customer", className = "anyx-google-login
   const signIn = async () => {
     const client = createClient();
     if (switchAccount) await client.auth.signOut({ scope: "local" });
+    // OAuth must always return to the live ANYX callback.  A stale Supabase
+    // Site URL otherwise sends users to the legacy Client Studio deployment.
+    const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+    const authOrigin = isLocal ? location.origin : "https://anyxstudio1.vercel.app";
     await client.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${location.origin}/auth/callback?next=${next}`,
+        redirectTo: `${authOrigin}/auth/callback?next=${next}`,
         queryParams: { prompt: "select_account" },
       },
     });
