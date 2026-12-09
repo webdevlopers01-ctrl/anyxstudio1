@@ -26,7 +26,7 @@ export default function About() {
       <div className="container">
         <div className="anyx-about-team-head"><div><span>THE PEOPLE</span><h2>Studio leadership.</h2></div><p>Team details are added only when they are confirmed by the studio.</p></div>
         <div className="anyx-about-team-grid">
-          <article className="anyx-team-card anyx-owner-card"><span><ShieldCheck size={17} /> OWNER</span><div className="anyx-team-avatar">A</div><h3>Owner details</h3><p>This space is reserved for the founder&apos;s approved profile, creative vision and direct studio role.</p><small>Profile details coming soon</small></article>
+          <article className="anyx-team-card anyx-owner-card"><span><ShieldCheck size={17} /> FOUNDER &amp; OWNER</span><div className="anyx-team-avatar"><img src="/assets/anish-sharma.jpg" alt="Anish Sharma" /></div><h3>Anish Sharma</h3><b className="anyx-team-role">Founder &amp; Owner · GFX Artist</b><p>Anish Sharma is the founder of ANYX Studio and a professional GFX artist with 3.5+ years of experience in the esports and creative industry. Specializing in esports branding, graphic design, tournament visuals and digital content, he focuses on high-quality creative solutions and strong visual identities for gaming organizations and brands.</p><small>ANYX Studio leadership</small></article>
           <article className="anyx-team-card"><span><BriefcaseBusiness size={17} /> ADMINS</span><div className="anyx-team-placeholder">+</div><h3>Admin team</h3><p>Approved studio administrators and their responsibilities will appear here.</p><small>Team details coming soon</small></article>
         </div>
       </div>
