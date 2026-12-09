@@ -8,7 +8,8 @@ export default async function Home() {
     ["Valorant", "Roster Reveal", "GFX"], ["BGMI", "Finals Poster", "POSTER"], ["Free Fire", "Velocity Edit", "MOTION"], ["Esports", "Team Identity", "BRANDING"], ["Stream", "Neon Overlay", "STREAM"], ["VFX", "Impact Frames", "VFX"],
   ];
   const rows = [gallery, [...gallery].reverse(), [...gallery.slice(2), ...gallery.slice(0,2)]];
-  return <main className="anyx-reference-home">
+  const firstRowImages = ["/assets/work/work-01.png", "/assets/work/work-02.jpg", "/assets/work/work-03.jpg", "/assets/work/work-04.jpg", "/assets/work/work-05.jpg", "/assets/work/work-06.jpg"];
+  return <><>{firstRowImages.map(image => <link key={image} rel="preload" as="image" href={image} />)}</><main className="anyx-reference-home">
     <section className="anyx-ref-hero" data-scrollfx="hero">
       <div className="anyx-ref-haze haze-one"/><div className="anyx-ref-haze haze-two"/><div className="anyx-ref-haze haze-three"/>
       <div className="anyx-ref-availability" data-scrollfx-child><i/> Available for new drops <span>•</span> GFX · VFX · Motion</div>
@@ -26,5 +27,5 @@ export default async function Home() {
     <section className="anyx-showcase-actions" data-scrollfx><p data-scrollfx-child>Want instant packs or a custom creative direction?</p><div data-scrollfx-child><Link href="/shop" className="anyx-ref-primary">Explore drops <ArrowUpRight size={17}/></Link><Link href="/contact" prefetch className="anyx-showcase-order">Customized work order <ArrowRight size={17}/></Link></div></section>
 
     <section className="anyx-ref-games"><span>BUILT FOR</span>{games.map(game=><b key={game}>{game}</b>)}</section>
-  </main>;
+  </main></>;
 }
