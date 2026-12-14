@@ -23,7 +23,7 @@ export default function Admin() {
   const [productName, setProductName] = useState(""); const [price, setPrice] = useState(""); const [category, setCategory] = useState(shopCategories[0]); const [game, setGame] = useState(games[0]); const [productType, setProductType] = useState<"product" | "package">("product"); const [packageItems, setPackageItems] = useState(""); const [productCover, setProductCover] = useState<File | null>(null); const [productError, setProductError] = useState(""); const [publishing, setPublishing] = useState(false);
 
   const load = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) { setNeedsLogin(true); setReady(true); return; }
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
     if (!["owner", "admin", "manager", "store_manager", "support"].includes(profile?.role || "")) { location.href = ["artist", "designer", "vfx_artist"].includes(profile?.role || "") ? "/artist" : "/customer"; return; }
