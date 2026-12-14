@@ -2,6 +2,7 @@
 
 import { ArrowRight, Heart, Search, ShoppingBag, SlidersHorizontal, Star, X, Check, LoaderCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { games, shopCategories } from "@/lib/data";
 
 type Product = { id: string; name: string; description: string | null; category: string; game: string | null; price: number | string; product_type?: "product" | "package"; cover_image_url?: string | null };
@@ -18,10 +19,7 @@ export function ShopCatalog({ products }: { products: Product[] }) {
   const [wishlistReady, setWishlistReady] = useState(false);
   const [cartReady, setCartReady] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [productItems, setProductItems] = useState<ProductItem[]>([]);
-  const [detailsLoading, setDetailsLoading] = useState(false);
-  const [buying, setBuying] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     (async () => {
@@ -52,14 +50,8 @@ export function ShopCatalog({ products }: { products: Product[] }) {
   const toggle = (id: string, list: string[], update: (items: string[]) => void) =>
     update(list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
 
-  const openProduct = async (product: Product) => {
-    setSelectedProduct(product);
-    setProductItems([]);
-    setDetailsLoading(true);
-    const client = (await import("@/lib/supabase/client")).createClient();
-    const { data, error } = await client.from("product_items_public").select("name,sort_order").eq("product_id", product.id).order("sort_order", { ascending: true });
-    if (!error && data) setProductItems(data as ProductItem[]);
-    setDetailsLoading(false);
+  const openProduct = (product: Product) => {
+    router.push(`/shop/${encodeURIComponent(product.id)}`);
   };
 
   const toggleWishlist = async (id: string) => {
@@ -89,13 +81,7 @@ export function ShopCatalog({ products }: { products: Product[] }) {
     return true;
   };
 
-  const buyNow = async () => {
-    if (!selectedProduct || buying) return;
-    setBuying(true);
-    const success = await checkout([selectedProduct]);
-    if (success) setSelectedProduct(null);
-    setBuying(false);
-  };
+
 
   const cartProducts = products.filter(p => cart.includes(p.id));
   const cartTotal = cartProducts.reduce((sum, p) => sum + Number(p.price), 0);
@@ -133,32 +119,6 @@ export function ShopCatalog({ products }: { products: Product[] }) {
       </article>)}
     </div>
     {!filtered.length && <div className="empty-state"><h2>No assets found.</h2><p>Try another category, search term or game.</p></div>}
-
-    {selectedProduct && <div className="anyx-product-backdrop" onClick={() => setSelectedProduct(null)}>
-      <section className="anyx-product-modal" role="dialog" aria-modal="true" aria-labelledby="anyx-product-title" onClick={e => e.stopPropagation()}>
-        <button className="anyx-product-close" type="button" aria-label="Close product details" onClick={() => setSelectedProduct(null)}><X size={21}/></button>
-        <div className="anyx-product-modal-grid">
-          <div className="anyx-product-modal-visual">
-            {selectedProduct.cover_image_url ? <img src={selectedProduct.cover_image_url} alt={selectedProduct.name}/> : <div className="anyx-product-placeholder"><span>ANYX STUDIO</span><b>{selectedProduct.product_type === "package" ? "CREATIVE PACKAGE" : "DIGITAL ASSET"}</b></div>}
-          </div>
-          <div className="anyx-product-modal-info">
-            <div className="anyx-product-eyebrow">{selectedProduct.category}{selectedProduct.game ? ` · ${selectedProduct.game}` : ""}</div>
-            <h2 id="anyx-product-title">{selectedProduct.name}</h2>
-            <div className="anyx-product-price">₹{Number(selectedProduct.price).toLocaleString("en-IN")}</div>
-            <p className="anyx-product-description">{selectedProduct.description || "Gaming creative asset pack from ANYX STUDIO."}</p>
-            <div className="anyx-product-meta"><span>{selectedProduct.product_type === "package" ? "Package / Bundle" : "Digital Product"}</span><span><Check size={14}/> Digital delivery</span></div>
-            <div className="anyx-product-includes"><h3>What's included</h3>
-              {detailsLoading ? <p className="anyx-product-loading"><LoaderCircle size={16}/> Loading product details...</p> : productItems.length ? <ul>{productItems.map((item, i) => <li key={`${item.name}-${i}`}>{item.name}</li>)}</ul> : <p>Product details and included features will be shared by the ANYX team.</p>}
-            </div>
-            <div className="anyx-product-actions">
-              <button type="button" className="anyx-product-buy" onClick={() => void buyNow()} disabled={buying}>{buying ? "Processing..." : "Buy Now"} <ArrowRight size={17}/></button>
-              <button type="button" className="anyx-product-add" onClick={() => { toggle(selectedProduct.id, cart, setCart); setMessage({ type: "success", text: "Added to your cart." }); }}><ShoppingBag size={17}/> Add to Cart</button>
-            </div>
-            <small className="anyx-product-note">Secure order request · Our team will contact you to confirm delivery.</small>
-          </div>
-        </div>
-      </section>
-    </div>}
 
     {cartOpen && <div className="anyx-cart-backdrop" onClick={() => setCartOpen(false)}><aside className="anyx-cart-drawer" onClick={e => e.stopPropagation()}>
       <div className="anyx-cart-top"><div><span>YOUR SELECTION</span><h2>Cart ({cart.length})</h2></div><button aria-label="Close cart" onClick={() => setCartOpen(false)}><X size={20}/></button></div>
