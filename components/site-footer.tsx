@@ -13,7 +13,7 @@ export function SiteFooter(){
         <div>
           <div className="font-bold text-sm mb-4">Explore</div>
           <div className="grid gap-3 text-sm text-zinc-500">
-            <Link className="hover:text-white transition" href="/portfolio">Work</Link>
+            <Link className="hover:text-white transition" href="/portfolio">Display</Link>
             <Link className="hover:text-white transition" href="/shop">Asset Shop</Link>
             <Link className="hover:text-white transition" href="/services">Services</Link>
           </div>

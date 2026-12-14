@@ -7,7 +7,7 @@ import { whatsapp } from "@/lib/utils";
 const navigation = [
   ["/", "Home", Home],
   ["/services", "Services", Sparkles],
-  ["/portfolio", "Work", Images],
+  ["/portfolio", "Display", Images],
   ["/shop", "Shop", ShoppingBag],
   ["/about", "About", BriefcaseBusiness],
 ] as const;
