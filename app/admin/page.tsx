@@ -18,7 +18,8 @@ export default function Admin() {
   const [tasks, setTasks] = useState<any[]>([]);
   const [trackedProjectId, setTrackedProjectId] = useState<string | null>(null);
   const [requests, setRequests] = useState<any[]>([]);
-  const [publishedProducts, setPublishedProducts] = useState<any[]>([]);\n  const [manageCategory, setManageCategory] = useState("All"); const [manageSearch, setManageSearch] = useState(""); const [editingProduct, setEditingProduct] = useState<any | null>(null); const [manageError, setManageError] = useState(""); const [savingProduct, setSavingProduct] = useState(false);
+  const [publishedProducts, setPublishedProducts] = useState<any[]>([]);
+  const [manageCategory, setManageCategory] = useState("All"); const [manageSearch, setManageSearch] = useState(""); const [editingProduct, setEditingProduct] = useState<any | null>(null); const [manageError, setManageError] = useState(""); const [savingProduct, setSavingProduct] = useState(false);
   const [title, setTitle] = useState(""); const [brief, setBrief] = useState(""); const [clientId, setClientId] = useState(""); const [artistId, setArtistId] = useState(""); const [deadline, setDeadline] = useState("");
   const [productName, setProductName] = useState(""); const [price, setPrice] = useState(""); const [category, setCategory] = useState(shopCategories[0]); const [game, setGame] = useState(games[0]); const [productType, setProductType] = useState<"product" | "package">("product"); const [packageItems, setPackageItems] = useState(""); const [productCover, setProductCover] = useState<File | null>(null); const [productError, setProductError] = useState(""); const [publishing, setPublishing] = useState(false);
 
