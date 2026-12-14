@@ -9,7 +9,9 @@ export default async function Home() {
   ];
   const rows = [gallery, [...gallery].reverse(), [...gallery.slice(2), ...gallery.slice(0,2)]];
   const showcaseImages = ["/assets/work/work-01.png", "/assets/work/work-02.jpg", "/assets/work/work-03.jpg", "/assets/work/work-04.jpg", "/assets/work/work-05.jpg", "/assets/work/work-06.jpg", "/assets/work/work-07.jpg", "/assets/work/work-08.jpg", "/assets/work/work-09.jpg", "/assets/work/work-10.jpg", "/assets/work/work-11.jpg"];
-  return <><>{showcaseImages.map(image => <link key={image} rel="preload" as="image" href={image} />)}</><main className="anyx-reference-home">
+  // Prioritize the first visible row only. Preloading every full-size display
+  // image blocks the initial page on slower networks.
+  return <><>{showcaseImages.slice(0, 3).map(image => <link key={image} rel="preload" as="image" href={image} />)}</><main className="anyx-reference-home">
     <section className="anyx-ref-hero" data-scrollfx="hero">
       <div className="anyx-ref-haze haze-one"/><div className="anyx-ref-haze haze-two"/><div className="anyx-ref-haze haze-three"/>
       <div className="anyx-ref-availability" data-scrollfx-child><i/> Available for new drops <span>•</span> GFX · VFX · Motion</div>
