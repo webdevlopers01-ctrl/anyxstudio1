@@ -4,7 +4,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { RoamingRocket } from "@/components/roaming-rocket";
 import { RouteMeta } from "@/components/route-meta";
 import { CustomerQuickControls } from "@/components/customer-home-actions";
-import { PanelShortcut } from "@/components/panel-shortcut";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -15,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body><RouteMeta/><div className="global-bg" aria-hidden="true"><div className="global-bg-overlay"/><div className="global-bg-wind"/><div className="global-bg-wind-two"/></div><RoamingRocket/><SiteHeader/>{children}<SiteFooter/><CustomerQuickControls/><PanelShortcut/></body></html>;
+  return <html lang="en"><body><RouteMeta/><div className="global-bg" aria-hidden="true"><div className="global-bg-overlay"/><div className="global-bg-wind"/><div className="global-bg-wind-two"/></div><RoamingRocket/><SiteHeader/>{children}<SiteFooter/><CustomerQuickControls/></body></html>;
 }
