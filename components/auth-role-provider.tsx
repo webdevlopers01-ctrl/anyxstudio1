@@ -13,7 +13,7 @@ export const creativeRoles = new Set<Exclude<AnyxRole, null | "customer">>(["art
 
 export function AuthRoleProvider({ children }: { children: React.ReactNode }) {
   const client = useMemo(() => createClient(), []);
-  const [state, setState] = useState<AuthRoleState>({ role: null, ready: false });
+  const [state, setState] = useState<AuthRoleState>({ role: null, ready: false, userId: null });
 
   useEffect(() => {
     let active = true;
