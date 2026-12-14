@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Refresh the Supabase session on every app request.  This keeps the owner and
-// team sessions alive across page refreshes, new tabs and token rotations.
+// Read session cookies locally. Role checks are handled once in the browser
+// provider instead of making a remote auth call for every page request.
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
@@ -20,7 +20,7 @@ export async function middleware(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getUser();
+  await supabase.auth.getSession();
   return response;
 }
 

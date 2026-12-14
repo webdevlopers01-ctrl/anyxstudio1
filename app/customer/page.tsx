@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, Download, Heart, LogOut, Package, UserRound } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Order = { id: string; amount: number | string; status: string; created_at: string; order_items?: { product_name: string; quantity: number }[] };
@@ -11,7 +11,7 @@ type Request = { id: string; service: string; game: string | null; status: strin
 type DownloadAsset = { id: string; name: string; file_path: string | null };
 
 export default function Customer() {
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("Customer");
   const [orders, setOrders] = useState<Order[]>([]);
@@ -19,10 +19,11 @@ export default function Customer() {
   const [requests, setRequests] = useState<Request[]>([]);
   const [downloads, setDownloads] = useState<DownloadAsset[]>([]);
   const load = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) { location.href = "/login"; return; }
     const { data: profile } = await supabase.from("profiles").select("full_name,role").eq("id", user.id).maybeSingle();
-    const role = profile?.role || "customer";
+    if (!profile?.role) { location.replace("/"); return; }
+    const role = profile.role;
     if (role !== "customer") { location.href = ["artist", "designer", "vfx_artist"].includes(role) ? "/artist" : "/admin"; return; }
     setName(profile?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Customer");
     const [ordersResult, wishlistResult, requestsResult, ownedItemsResult] = await Promise.all([
@@ -35,10 +36,10 @@ export default function Customer() {
     const { data: ownedAssets } = ownedProductIds.length ? await supabase.from("product_items").select("id,name,file_path").in("product_id", [...new Set(ownedProductIds)]) : { data: [] as any[] };
     setOrders((ordersResult.data as unknown as Order[]) || []); setWishlist((wishlistResult.data as unknown as Wishlist[]) || []); setRequests((requestsResult.data as unknown as Request[]) || []); setDownloads((ownedAssets as DownloadAsset[]) || []); setLoading(false);
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load().catch(() => { location.replace("/"); }); }, [supabase]);
   const removeWishlist = async (id: string) => { await supabase.from("wishlists").delete().eq("id", id); setWishlist(items => items.filter(item => item.id !== id)); };
   if (loading) return <main className="customer-shell grid place-items-center min-h-[60vh]">Loading your workspace…</main>;
-  return <main className="customer-shell"><div className="container py-8"><header className="customer-head"><div><span className="section-label">Customer dashboard</span><h1>Welcome, {name}.</h1><p>Your live ANYX orders, requests, downloads and wishlist.</p></div><div className="flex gap-2"><button className="btn btn-secondary" onClick={async () => { await supabase.auth.signOut(); location.href = "/"; }}><LogOut size={15} /> Logout</button><Link href="/contact" className="btn btn-primary">Start a project <ArrowUpRight size={16} /></Link></div></header>
+  return <main className="customer-shell"><div className="container py-8"><header className="customer-head"><div><span className="section-label">Customer dashboard</span><h1>Welcome, {name}.</h1><p>Your live ANYX orders, requests, downloads and wishlist.</p></div><div className="flex gap-2"><button className="btn btn-secondary" onClick={async () => { await supabase.auth.signOut({ scope: "local" }); location.replace("/"); }}><LogOut size={15} /> Logout</button><Link href="/contact" className="btn btn-primary">Start a project <ArrowUpRight size={16} /></Link></div></header>
     <div className="customer-layout"><aside className="customer-nav"><a href="#inventory" className="is-active"><UserRound size={16} /> Inventory</a><a href="#pending-orders"><Package size={16} /> Pending orders</a><a href="#purchased-assets"><Download size={16} /> Purchased assets</a><a href="#my-products"><Heart size={16} /> My products ({wishlist.length})</a></aside><section>
       <div id="inventory" className="customer-cards"><div><span>Active requests</span><b>{requests.filter(item => !["completed", "rejected"].includes(item.status)).length}</b><small>Live project requests</small></div><div><span>Orders</span><b>{orders.length}</b><small>Linked to your account</small></div><div><span>Downloads</span><b>{downloads.length}</b><small>Paid assets</small></div></div>
       <article id="pending-orders" className="customer-project"><div className="flex justify-between gap-5 items-start"><div><span className="section-label">Pending orders</span><h2>{requests.length ? "Your latest requests" : "No custom orders yet"}</h2><p>{requests.length ? `${requests[0].service} · ${requests[0].game || "General"}` : "Place a custom order and the team will review it here."}</p></div><span className="project-status">{requests[0]?.status || "ready"}</span></div>{requests.length ? <div className="customer-list mt-6">{requests.slice(0, 4).map(item => <span key={item.id}>{item.service} <b>{item.status}</b></span>)}</div> : <Link href="/contact" className="btn btn-secondary mt-6">Create custom order</Link>}</article>

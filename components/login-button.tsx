@@ -23,5 +23,5 @@ export function LoginButton({ next = "/customer", className = "anyx-google-login
 }
 
 export function LogoutButton() {
-  return <button className="btn btn-secondary text-sm" onClick={async () => { await createClient().auth.signOut(); location.href = "/"; }}><LogOut size={15} /> Logout</button>;
+  return <button className="btn btn-secondary text-sm" onClick={async () => { await createClient().auth.signOut({ scope: "local" }); location.replace("/"); }}><LogOut size={15} /> Logout</button>;
 }

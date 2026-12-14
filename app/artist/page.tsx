@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { LogoutButton } from "@/components/login-button";
 
 export default function Artist() {
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const [tasks, setTasks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const load = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) { location.href = "/login"; return; }
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
     if (["owner", "admin", "manager", "store_manager", "support"].includes(profile?.role || "")) { location.href = "/admin"; return; }
@@ -17,7 +17,7 @@ export default function Artist() {
     const { data } = await supabase.from("tasks").select("*").order("deadline", { ascending: true });
     setTasks(data || []); setLoading(false);
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load().catch(() => { location.replace("/"); }); }, [supabase]);
   const status = async (id: string, nextStatus: string) => {
     const { error } = await supabase.rpc("update_anyx_task_status", { target_task_id: id, next_status: nextStatus });
     if (error) alert(error.message); else load();
