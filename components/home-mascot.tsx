@@ -50,8 +50,8 @@ export function HomeMascot() {
     const moveTimer = window.setInterval(() => {
       if (document.hidden) return;
       setPosition((current) => {
-        const nextX = 8 + Math.random() * 82;
-        const nextY = 30 + Math.random() * 48;
+        const nextX = 12 + Math.random() * 76;
+        const nextY = 42 + Math.random() * 16;
         setFacing(nextX >= current.x ? 1 : -1);
         return { x: nextX, y: nextY };
       });
@@ -72,10 +72,12 @@ export function HomeMascot() {
   }, []);
 
   return <div className="anyx-home-mascot-zone" aria-label="ANYX Studio help mascot">
-    <div className={"anyx-home-mascot " + pose} style={{ left: position.x + "%", top: position.y + "%", transform: "translate(-50%, -50%) scaleX(" + facing + ")" }}>
+    <div className={"anyx-home-mascot " + pose} style={{ left: position.x + "%", top: position.y + "%" }}>
       <div className={"anyx-mascot-bubble " + (bubbleVisible ? "is-visible" : "")} aria-live="polite">{HELP_LINES[message]}</div>
-      <MascotDrawing />
-      <span className="anyx-mascot-shadow" />
+      <div className={"anyx-mascot-character " + (facing === 1 ? "face-right" : "face-left")}>
+        <MascotDrawing />
+        <span className="anyx-mascot-shadow" />
+      </div>
     </div>
   </div>;
 }
