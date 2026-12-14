@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, ArrowRight, Sparkles } from "lucide-react";
 import { games } from "@/lib/data";
 import { CustomerHomeActions } from "@/components/customer-home-actions";
+import { HomeMascot } from "@/components/home-mascot";
 
 export default async function Home() {
   const gallery = [
@@ -19,6 +20,7 @@ export default async function Home() {
         <p className="anyx-ref-hero-tagline">Your game. Our creative.</p>
         <CustomerHomeActions />
       </div>
+      <HomeMascot />
       <nav className="anyx-ref-dock" aria-label="Quick navigation" data-scrollfx-child><Link href="/services">Services</Link><Link href="/portfolio">Display</Link><Link href="/shop">Shop</Link><Link href="/about">About</Link><Link href="/contact" className="dock-cta">Let&apos;s talk <ArrowUpRight size={15}/></Link></nav>
     </section>
 
