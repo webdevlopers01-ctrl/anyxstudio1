@@ -27,29 +27,29 @@ export function WorkPosts() {
 
   useEffect(() => {
     const load = async () => {
-      const [postResult, userResult] = await Promise.all([
+      const [postResult, sessionResult] = await Promise.all([
         supabase.from("work_posts").select("id,title,category,description,media_url,created_at").order("created_at", { ascending: false }),
-        supabase.auth.getUser(),
+        supabase.auth.getSession(),
       ]);
       if (postResult.error) {
         setSetupMissing(postResult.error.code === "42P01" || postResult.error.message.toLowerCase().includes("work_posts"));
       } else {
         setPosts(postResult.data || []);
       }
-      const user = userResult.data.user;
+      const user = sessionResult.data.session?.user;
       if (user) {
         const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
         setCanPost(Boolean(profile?.role && elevatedRoles.has(profile.role)));
       }
       setLoading(false);
     };
-    load();
+    load().catch(() => setLoading(false));
   }, [supabase]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true); setError("");
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) { setError("Please sign in with your studio account."); setSaving(false); return; }
     let uploadedMediaUrl = mediaUrl.trim() || null;
     if (mediaFile) {
