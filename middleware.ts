@@ -20,7 +20,12 @@ export async function middleware(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getSession();
+  // Session refresh is best-effort: never hold every route open indefinitely
+  // if the auth service is slow or temporarily unreachable.
+  await Promise.race([
+    supabase.auth.getSession(),
+    new Promise(resolve => setTimeout(resolve, 2500)),
+  ]);
   return response;
 }
 
