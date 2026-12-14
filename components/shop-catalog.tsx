@@ -1,12 +1,11 @@
 "use client";
 
-import { ArrowRight, Heart, Search, ShoppingBag, SlidersHorizontal, Star, X, Check, LoaderCircle } from "lucide-react";
+import { ArrowRight, Heart, Search, ShoppingBag, SlidersHorizontal, Star, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { games, shopCategories } from "@/lib/data";
 
 type Product = { id: string; name: string; description: string | null; category: string; game: string | null; price: number | string; product_type?: "product" | "package"; cover_image_url?: string | null };
-type ProductItem = { name: string; sort_order?: number | null };
 
 export function ShopCatalog({ products }: { products: Product[] }) {
   const [query, setQuery] = useState("");
