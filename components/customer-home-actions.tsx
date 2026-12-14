@@ -10,7 +10,7 @@ export function CustomerHomeActions() {
   const [customer, setCustomer] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const load = async (user?: { id: string } | null) => { const currentUser = user === undefined ? (await client.auth.getSession()).data.session?.user : user; if (!currentUser) { setCustomer(false); return; } const { data } = await client.from("profiles").select("role").eq("id", currentUser.id).maybeSingle(); setCustomer(!data?.role || data.role === "customer"); };
+    const load = async (user?: { id: string } | null) => { const currentUser = user === undefined ? (await client.auth.getSession()).data.session?.user : user; if (!currentUser) { setCustomer(false); return; } setCustomer(true); const { data } = await client.from("profiles").select("role").eq("id", currentUser.id).maybeSingle(); if (data?.role && data.role !== "customer") setCustomer(false); };
     load(); const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => load(session?.user || null)); return () => subscription.unsubscribe();
   }, [client]);
 
@@ -25,7 +25,7 @@ export function CustomerQuickControls() {
   const [customer, setCustomer] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    const load = async (user?: { id: string } | null) => { const currentUser = user === undefined ? (await client.auth.getSession()).data.session?.user : user; if (!currentUser) { setCustomer(false); return; } const { data } = await client.from("profiles").select("role").eq("id", currentUser.id).maybeSingle(); setCustomer(!data?.role || data.role === "customer"); };
+    const load = async (user?: { id: string } | null) => { const currentUser = user === undefined ? (await client.auth.getSession()).data.session?.user : user; if (!currentUser) { setCustomer(false); return; } setCustomer(true); const { data } = await client.from("profiles").select("role").eq("id", currentUser.id).maybeSingle(); if (data?.role && data.role !== "customer") setCustomer(false); };
     load(); const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => load(session?.user || null)); return () => subscription.unsubscribe();
   }, [client]);
   if (!customer) return null;
