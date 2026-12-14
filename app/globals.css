@@ -1,3 +1,25 @@
+
+
+/* Dedicated shop product page */
+.anyx-product-page{min-height:100vh;padding:112px 0 150px;background:var(--anyx-cream);color:var(--anyx-ink)}
+.anyx-product-back{display:inline-flex;align-items:center;gap:9px;margin-bottom:22px;color:var(--anyx-blue);font-size:13px;font-weight:900}
+.anyx-product-page-main{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(24px,5vw,70px);align-items:start;padding:clamp(16px,3vw,32px);border:1px solid var(--anyx-line);border-radius:24px;background:#fff;box-shadow:0 18px 50px rgba(1,45,100,.07)}
+.anyx-product-page-visual{position:relative;display:grid;min-height:clamp(300px,48vw,620px);place-items:center;overflow:hidden;border-radius:17px;background:linear-gradient(145deg,#e7f0fc,#f8f3f0)}
+.anyx-product-page-visual>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.anyx-product-page-info{display:flex;min-width:0;flex-direction:column;align-items:flex-start;padding:clamp(8px,2vw,24px) 0}
+.anyx-product-page-info h1{margin-top:15px;font-size:clamp(2rem,4vw,3.5rem);font-weight:950;line-height:1.02;letter-spacing:-.045em;overflow-wrap:anywhere}
+.anyx-product-page-info .anyx-product-price{font-size:clamp(1.8rem,3vw,2.4rem)}
+.anyx-product-page-info .anyx-product-includes h2{font-size:13px;font-weight:950;letter-spacing:.04em}
+.anyx-product-feedback{margin-top:12px;color:var(--anyx-blue);font-size:13px;font-weight:800;line-height:1.5}
+.anyx-related-products{margin-top:clamp(48px,7vw,86px)}
+.anyx-related-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:23px}
+.anyx-related-heading>div>span{color:var(--anyx-blue);font-size:10px;font-weight:950;letter-spacing:.16em}
+.anyx-related-heading h2{margin-top:8px;font-size:clamp(1.8rem,3.5vw,2.7rem);font-weight:950;letter-spacing:-.045em}
+.anyx-related-heading>span{padding:8px 12px;border:1px solid var(--anyx-line);border-radius:999px;color:#55708f;font-size:11px;font-weight:850}
+.anyx-related-products .shop-grid a.shop-card{display:block;color:inherit;text-decoration:none}
+.anyx-related-products .shop-cover .anyx-product-placeholder{width:100%;height:100%;align-content:center}
+.anyx-related-empty{padding:28px;border:1px dashed #b7cce6;border-radius:16px;color:#657b95;text-align:center}
+@media(max-width:760px){.anyx-product-page{padding:94px 0 130px}.anyx-product-page-main{grid-template-columns:1fr;gap:16px;padding:13px;border-radius:18px}.anyx-product-page-visual{min-height:300px;max-height:420px}.anyx-product-page-visual>img{object-fit:contain}.anyx-product-page-info{padding:13px 8px 16px}.anyx-product-page-info h1{font-size:2rem}.anyx-product-actions{grid-template-columns:1fr}.anyx-related-heading{align-items:flex-start;flex-direction:column}.anyx-related-products .shop-grid{grid-template-columns:1fr 1fr;gap:10px}.anyx-related-products .shop-card .p-5{padding:12px}.anyx-related-products .shop-card h3{font-size:13px}.anyx-related-products .shop-card p{font-size:11px;line-height:1.45}.anyx-related-products .shop-card .btn{padding:7px 9px;font-size:10px}}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
