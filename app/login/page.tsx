@@ -11,10 +11,11 @@ export default function Login() {
   const [email, setEmail] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
-    const withTimeout = <T,>(promise: Promise<T>, ms: number) => Promise.race([
-      promise,
-      new Promise<T>((_, reject) => window.setTimeout(() => reject(new Error("Authentication check timed out")), ms)),
-    ]);
+    const withTimeout = <T,>(promise: PromiseLike<T>, ms: number): Promise<T> =>
+      Promise.race<T>([
+        Promise.resolve(promise),
+        new Promise<T>((_, reject) => window.setTimeout(() => reject(new Error("Authentication check timed out")), ms)),
+      ]);
     (async () => {
       try {
         const client = createClient();
