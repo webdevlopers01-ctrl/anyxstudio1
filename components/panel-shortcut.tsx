@@ -18,10 +18,13 @@ export function PanelShortcut() {
     const load = async (user?: { id: string } | null) => {
       const currentUser = user === undefined ? (await supabase.auth.getUser()).data.user : user;
       if (!currentUser) { setHref(null); return; }
+      // Show a safe admin shortcut immediately for a signed-in studio account.
+      // The profile lookup below refines it for creative roles or hides it for customers.
+      setHref("/admin");
       const { data: profile } = await supabase.from("profiles").select("role").eq("id", currentUser.id).maybeSingle();
       if (adminRoles.has(profile?.role || "")) setHref("/admin");
       else if (creativeRoles.has(profile?.role || "")) setHref("/artist");
-      else setHref(null);
+      else if (profile?.role === "customer") setHref(null);
     };
     load();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => load(session?.user || null));
