@@ -5,6 +5,6 @@ export const revalidate = 60;
 
 export default async function Shop() {
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
-  const { data: products } = await supabase.from("products").select("id,name,description,category,game,price,product_type").eq("status", "published").order("created_at", { ascending: false });
+  const { data: products } = await supabase.from("products").select("id,name,description,category,game,price,product_type,cover_image_url").eq("status", "published").order("created_at", { ascending: false });
   return <main className="anyx-shop-page"><section className="anyx-shop-catalog anyx-shop-catalog-direct"><div className="container"><ShopCatalog products={products || []} /></div></section></main>;
 }
