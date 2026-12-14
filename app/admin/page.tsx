@@ -6,9 +6,11 @@ import { createClient } from "@/lib/supabase/client";
 import { LoginButton, LogoutButton } from "@/components/login-button";
 import { OwnerTeamManager } from "@/components/owner-team-manager";
 import { games, projectStages, shopCategories } from "@/lib/data";
+import { useAuthRole } from "@/components/auth-role-provider";
 
 export default function Admin() {
   const supabase = useMemo(() => createClient(), []);
+  const { role: authRole, ready: authReady, userId } = useAuthRole();
   const [ready, setReady] = useState(false);
   const [needsLogin, setNeedsLogin] = useState(false);
   const [role, setRole] = useState<string>("artist");
@@ -23,30 +25,48 @@ export default function Admin() {
   const [title, setTitle] = useState(""); const [brief, setBrief] = useState(""); const [clientId, setClientId] = useState(""); const [artistId, setArtistId] = useState(""); const [deadline, setDeadline] = useState("");
   const [productName, setProductName] = useState(""); const [price, setPrice] = useState(""); const [category, setCategory] = useState(shopCategories[0]); const [game, setGame] = useState(games[0]); const [productType, setProductType] = useState<"product" | "package">("product"); const [packageItems, setPackageItems] = useState(""); const [productCover, setProductCover] = useState<File | null>(null); const [productError, setProductError] = useState(""); const [publishing, setPublishing] = useState(false);
 
+  const loadProducts = async () => {
+    const { data, error } = await supabase.from("products")
+      .select("id,name,price,category,game,description,status,product_type,cover_image_url,created_at")
+      .order("created_at", { ascending: false });
+    if (!error) setPublishedProducts(data || []);
+  };
+
   const load = async () => {
-    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
-    if (!user) { setNeedsLogin(true); setReady(true); return; }
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-    if (!["owner", "admin", "manager", "store_manager", "support"].includes(profile?.role || "")) { location.href = ["artist", "designer", "vfx_artist"].includes(profile?.role || "") ? "/artist" : "/customer"; return; }
-    setRole(profile?.role || "admin"); setReady(true);
+    if (!userId) { setNeedsLogin(true); setReady(true); return; }
+    if (!["owner", "admin", "manager", "store_manager", "support"].includes(authRole || "")) {
+      location.href = ["artist", "designer", "vfx_artist"].includes(authRole || "") ? "/artist" : "/customer";
+      return;
+    }
+    setRole(authRole || "admin");
+    setReady(true);
+
     const [clientResult, artistResult, projectResult, taskResult, requestResult, productResult] = await Promise.all([
-      supabase.from("clients").select("*").order("created_at", { ascending: false }),
-      supabase.from("profiles").select("*").eq("role", "artist"),
-      supabase.from("projects").select("*").order("created_at", { ascending: false }),
-      supabase.from("tasks").select("*").order("deadline", { ascending: true }),
-      supabase.from("project_requests").select("*").order("created_at", { ascending: false }),
+      supabase.from("clients").select("id,name").order("created_at", { ascending: false }),
+      supabase.from("profiles").select("id,full_name").eq("role", "artist"),
+      supabase.from("projects").select("id,client_id,title,status,created_at").order("created_at", { ascending: false }),
+      supabase.from("tasks").select("id,project_id,artist_id,brief,status,deadline").order("deadline", { ascending: true }),
+      supabase.from("project_requests").select("id,customer_name,service,game,requirements,deadline,status").order("created_at", { ascending: false }),
       supabase.from("products").select("id,name,price,category,game,description,status,product_type,cover_image_url,created_at").order("created_at", { ascending: false })
     ]);
-    setClients(clientResult.data || []); setArtists(artistResult.data || []); setProjects(projectResult.data || []); setTasks(taskResult.data || []); setRequests(requestResult.data || []); setPublishedProducts(productResult.data || []);
+    setClients(clientResult.data || []);
+    setArtists(artistResult.data || []);
+    setProjects(projectResult.data || []);
+    setTasks(taskResult.data || []);
+    setRequests(requestResult.data || []);
+    setPublishedProducts(productResult.data || []);
   };
-  useEffect(() => { load().catch(() => { setNeedsLogin(true); setReady(true); }); }, [supabase]);
+  useEffect(() => {
+    if (!authReady) return;
+    load().catch(() => { setNeedsLogin(true); setReady(true); });
+  }, [supabase, authReady, authRole, userId]);
 
-  const updateProduct = async (event: React.FormEvent) => { event.preventDefault(); if (!editingProduct) return; setSavingProduct(true); setManageError(""); const { error } = await supabase.from("products").update({ name: editingProduct.name, price: Number(editingProduct.price), category: editingProduct.category, game: editingProduct.game, description: editingProduct.description, status: editingProduct.status }).eq("id", editingProduct.id); if (error) setManageError(error.message); else { setEditingProduct(null); await load(); } setSavingProduct(false); };
-  const changeProductStatus = async (productId: string, status: string) => { const { error } = await supabase.from("products").update({ status }).eq("id", productId); if (error) setManageError(error.message); else await load(); };
-  const deleteProduct = async (product: any) => { if (!window.confirm(`Delete "${product.name}" permanently? This cannot be undone.`)) return; setManageError(""); const { error } = await supabase.from("products").delete().eq("id", product.id); if (error) setManageError(error.message); else await load(); };
+  const updateProduct = async (event: React.FormEvent) => { event.preventDefault(); if (!editingProduct) return; setSavingProduct(true); setManageError(""); const { error } = await supabase.from("products").update({ name: editingProduct.name, price: Number(editingProduct.price), category: editingProduct.category, game: editingProduct.game, description: editingProduct.description, status: editingProduct.status }).eq("id", editingProduct.id); if (error) setManageError(error.message); else { setEditingProduct(null); await loadProducts(); } setSavingProduct(false); };
+  const changeProductStatus = async (productId: string, status: string) => { const { error } = await supabase.from("products").update({ status }).eq("id", productId); if (error) setManageError(error.message); else await loadProducts(); };
+  const deleteProduct = async (product: any) => { if (!window.confirm(`Delete "${product.name}" permanently? This cannot be undone.`)) return; setManageError(""); const { error } = await supabase.from("products").delete().eq("id", product.id); if (error) setManageError(error.message); else await loadProducts(); };
   const manageableProducts = publishedProducts.filter(product => (manageCategory === "All" || product.category === manageCategory) && `${product.name} ${product.category} ${product.game || ""}`.toLowerCase().includes(manageSearch.toLowerCase()));
   const assign = async (event: React.FormEvent) => { event.preventDefault(); const { data: { user } } = await supabase.auth.getUser(); const { data: project } = await supabase.from("projects").insert({ client_id: clientId, title, description: brief, created_by: user!.id, status: "assigned" }).select().single(); if (project) await supabase.from("tasks").insert({ project_id: project.id, artist_id: artistId, title, brief, status: "assigned", deadline: deadline || null }); setTitle(""); setBrief(""); setDeadline(""); load(); };
-  const addProduct = async (event: React.FormEvent) => { event.preventDefault(); setProductError(""); setPublishing(true); const { data: { user } } = await supabase.auth.getUser(); if (!user) { setProductError("Your studio session expired. Sign in again to publish."); setPublishing(false); return; } if (productCover && (!["image/jpeg", "image/png", "image/webp"].includes(productCover.type) || productCover.size > 10 * 1024 * 1024)) { setProductError("Use a JPG, PNG or WebP cover image under 10 MB."); setPublishing(false); return; } const { data: product, error } = await supabase.from("products").insert({ name: productName, price: Number(price), category, game, product_type: productType, description: productType === "package" ? "Digital creative package." : "Digital creative asset pack.", status: "published" }).select("id").single(); if (error || !product) { setProductError(error?.message || "Product could not be created."); setPublishing(false); return; } if (productCover) { const safeName = productCover.name.replace(/[^a-zA-Z0-9._-]/g, "-"); const path = `${user.id}/products/${product.id}/${crypto.randomUUID()}-${safeName}`; const { error: uploadError } = await supabase.storage.from("work-media").upload(path, productCover, { contentType: productCover.type, upsert: false }); if (uploadError) { setProductError("Product created, but cover image upload failed. Try again from the product editor."); setPublishing(false); return; } const coverImageUrl = supabase.storage.from("work-media").getPublicUrl(path).data.publicUrl; const { error: imageError } = await supabase.from("products").update({ cover_image_url: coverImageUrl }).eq("id", product.id); if (imageError) { setProductError("Product created, but image could not be linked. Apply the product cover image database migration, then re-publish."); setPublishing(false); return; } } if (productType === "package" && packageItems.trim()) { await supabase.from("product_items").insert(packageItems.split("\n").map((name, index) => ({ product_id: product.id, name: name.trim(), sort_order: index })).filter(item => item.name)); } setProductName(""); setPrice(""); setPackageItems(""); setProductCover(null); setPublishing(false); load(); };
+  const addProduct = async (event: React.FormEvent) => { event.preventDefault(); setProductError(""); setPublishing(true); const { data: { user } } = await supabase.auth.getUser(); if (!user) { setProductError("Your studio session expired. Sign in again to publish."); setPublishing(false); return; } if (productCover && (!["image/jpeg", "image/png", "image/webp"].includes(productCover.type) || productCover.size > 10 * 1024 * 1024)) { setProductError("Use a JPG, PNG or WebP cover image under 10 MB."); setPublishing(false); return; } const { data: product, error } = await supabase.from("products").insert({ name: productName, price: Number(price), category, game, product_type: productType, description: productType === "package" ? "Digital creative package." : "Digital creative asset pack.", status: "published" }).select("id").single(); if (error || !product) { setProductError(error?.message || "Product could not be created."); setPublishing(false); return; } if (productCover) { const safeName = productCover.name.replace(/[^a-zA-Z0-9._-]/g, "-"); const path = `${user.id}/products/${product.id}/${crypto.randomUUID()}-${safeName}`; const { error: uploadError } = await supabase.storage.from("work-media").upload(path, productCover, { contentType: productCover.type, upsert: false }); if (uploadError) { setProductError("Product created, but cover image upload failed. Try again from the product editor."); setPublishing(false); return; } const coverImageUrl = supabase.storage.from("work-media").getPublicUrl(path).data.publicUrl; const { error: imageError } = await supabase.from("products").update({ cover_image_url: coverImageUrl }).eq("id", product.id); if (imageError) { setProductError("Product created, but image could not be linked. Apply the product cover image database migration, then re-publish."); setPublishing(false); return; } } if (productType === "package" && packageItems.trim()) { await supabase.from("product_items").insert(packageItems.split("\n").map((name, index) => ({ product_id: product.id, name: name.trim(), sort_order: index })).filter(item => item.name)); } setProductName(""); setPrice(""); setPackageItems(""); setProductCover(null); setPublishing(false); loadProducts(); };
 
   if (!ready) return <main className="min-h-screen grid place-items-center"><span className="muted">Loading ANYX Control Center...</span></main>;
   if (needsLogin) return <main className="admin-login-shell"><section><span className="section-label">Restricted access</span><ShieldCheck size={28}/><h1>ANYX Control Center</h1><p>Sign in with the Google account assigned an owner, admin or studio management role.</p><LoginButton next="/admin" label="Continue with Google"/><small><LockKeyhole size={14}/> Customer accounts cannot access this workspace.</small></section></main>;
