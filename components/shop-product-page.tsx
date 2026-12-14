@@ -37,6 +37,7 @@ export function ShopProductPage({ product, related }: { product: Product; relate
       const cart: string[] = JSON.parse(window.localStorage.getItem("anyx-cart") || "[]");
       if (!cart.includes(product.id)) cart.push(product.id);
       window.localStorage.setItem("anyx-cart", JSON.stringify(cart));
+      window.dispatchEvent(new Event("anyx-cart-updated"));
       setInCart(true);
       setNotice("Added to your cart.");
     } catch {
@@ -66,7 +67,7 @@ export function ShopProductPage({ product, related }: { product: Product; relate
 
   return <main className="anyx-product-page">
     <div className="container">
-      <Link href="/shop" className="anyx-product-back"><ArrowLeft size={16}/> Back to Shop</Link>
+      <div className="anyx-product-toplinks"><Link href="/shop" className="anyx-product-back"><ArrowLeft size={16}/> Back to Shop</Link><Link href="/cart" className="anyx-product-cart-link"><ShoppingBag size={16}/> View Cart</Link></div>
       <section className="anyx-product-detail">
         <div className="anyx-product-detail-visual">
           {product.cover_image_url ? <img src={product.cover_image_url} alt={product.name}/> : <div className="anyx-product-placeholder"><span>ANYX STUDIO</span><b>{product.product_type === "package" ? "CREATIVE PACKAGE" : "DIGITAL ASSET"}</b></div>}
