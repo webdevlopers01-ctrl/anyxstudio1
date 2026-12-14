@@ -35,7 +35,11 @@ export default function Customer() {
     const { data: ownedAssets } = ownedProductIds.length ? await supabase.from("product_items").select("id,name,file_path").in("product_id", [...new Set(ownedProductIds)]) : { data: [] as any[] };
     setOrders((ordersResult.data as unknown as Order[]) || []); setWishlist((wishlistResult.data as unknown as Wishlist[]) || []); setRequests((requestsResult.data as unknown as Request[]) || []); setDownloads((ownedAssets as DownloadAsset[]) || []); setLoading(false);
   };
-  useEffect(() => { load(); }, [supabase]);
+  useEffect(() => {
+    const fallback = window.setTimeout(() => setLoading(false), 4500);
+    load().catch(() => setLoading(false)).finally(() => window.clearTimeout(fallback));
+    return () => window.clearTimeout(fallback);
+  }, [supabase]);
   const removeWishlist = async (id: string) => { await supabase.from("wishlists").delete().eq("id", id); setWishlist(items => items.filter(item => item.id !== id)); };
   if (loading) return <main className="customer-shell grid place-items-center min-h-[60vh]">Loading your workspace…</main>;
   return <main className="customer-shell"><div className="container py-8"><header className="customer-head"><div><span className="section-label">Customer dashboard</span><h1>Welcome, {name}.</h1><p>Your live ANYX orders, requests, downloads and wishlist.</p></div><div className="flex gap-2"><button className="btn btn-secondary" onClick={async () => { await supabase.auth.signOut(); location.href = "/"; }}><LogOut size={15} /> Logout</button><Link href="/contact" className="btn btn-primary">Start a project <ArrowUpRight size={16} /></Link></div></header>
