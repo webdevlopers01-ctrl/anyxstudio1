@@ -48,6 +48,14 @@ export function ShopCatalog({ products }: { products: Product[] }) {
 
   const toggle = (id: string, list: string[], update: (items: string[]) => void) =>
     update(list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
+  const updateCart = (id: string) => {
+    setCart(current => {
+      const next = current.includes(id) ? current.filter(x => x !== id) : [...current, id];
+      window.localStorage.setItem("anyx-cart", JSON.stringify(next));
+      window.dispatchEvent(new Event("anyx-cart-updated"));
+      return next;
+    });
+  };
 
   const openProduct = (product: Product) => {
     router.push(`/shop/${encodeURIComponent(product.id)}`);
@@ -111,7 +119,7 @@ export function ShopCatalog({ products }: { products: Product[] }) {
           <div className="flex justify-between gap-3"><h2>{p.name}</h2><span className="shop-rating"><Star size={13} fill="currentColor"/> 4.9</span></div>
           <p>{p.description || "Gaming creative asset pack."}</p>
           <div className="flex items-center justify-between mt-5"><b>₹{Number(p.price).toLocaleString("en-IN")}</b><div className="flex gap-2">
-            <button aria-label={`Add ${p.name} to cart`} className={cart.includes(p.id) ? "mini-cart added" : "mini-cart"} onClick={e => { e.stopPropagation(); toggle(p.id, cart, setCart); }}><ShoppingBag size={15}/></button>
+            <button aria-label={`Add ${p.name} to cart`} className={cart.includes(p.id) ? "mini-cart added" : "mini-cart"} onClick={e => { e.stopPropagation(); updateCart(p.id); }}><ShoppingBag size={15}/></button>
             <button type="button" className="btn btn-secondary text-xs" onClick={e => { e.stopPropagation(); void openProduct(p); }}>View details</button>
           </div></div>
         </div>
@@ -121,8 +129,8 @@ export function ShopCatalog({ products }: { products: Product[] }) {
 
     {cartOpen && <div className="anyx-cart-backdrop" onClick={() => setCartOpen(false)}><aside className="anyx-cart-drawer" onClick={e => e.stopPropagation()}>
       <div className="anyx-cart-top"><div><span>YOUR SELECTION</span><h2>Cart ({cart.length})</h2></div><button aria-label="Close cart" onClick={() => setCartOpen(false)}><X size={20}/></button></div>
-      {cartProducts.length ? <div className="anyx-cart-items">{cartProducts.map(p => <div className="anyx-cart-item" key={p.id}><div className="cart-item-image">{p.cover_image_url ? <img src={p.cover_image_url} alt=""/> : "ANYX"}</div><div><b>{p.name}</b><span>{p.category}</span><strong>₹{Number(p.price).toLocaleString("en-IN")}</strong></div><button aria-label={`Remove ${p.name}`} onClick={() => toggle(p.id, cart, setCart)}><X size={16}/></button></div>)}</div> : <div className="anyx-cart-empty"><ShoppingBag size={30}/><h3>Your cart is clear.</h3><p>Add a pack to start your next creative drop.</p></div>}
-      <div className="anyx-cart-bottom"><div><span>SUBTOTAL</span><b>₹{cartTotal.toLocaleString("en-IN")}</b></div><button className="anyx-checkout" disabled={!cart.length} onClick={async () => { const success = await checkout(cartProducts); if (success) { setCart([]); setCartOpen(false); } }}>Continue to checkout <ArrowRight size={17}/></button><small>Order request is linked to your customer workspace.</small></div>
+      {cartProducts.length ? <div className="anyx-cart-items">{cartProducts.map(p => <div className="anyx-cart-item" key={p.id}><div className="cart-item-image">{p.cover_image_url ? <img src={p.cover_image_url} alt=""/> : "ANYX"}</div><div><b>{p.name}</b><span>{p.category}</span><strong>₹{Number(p.price).toLocaleString("en-IN")}</strong></div><button aria-label={`Remove ${p.name}`} onClick={() => updateCart(p.id)}><X size={16}/></button></div>)}</div> : <div className="anyx-cart-empty"><ShoppingBag size={30}/><h3>Your cart is clear.</h3><p>Add a pack to start your next creative drop.</p></div>}
+      <div className="anyx-cart-bottom"><div><span>SUBTOTAL</span><b>₹{cartTotal.toLocaleString("en-IN")}</b></div><button className="anyx-checkout" disabled={!cart.length} onClick={async () => { const success = await checkout(cartProducts); if (success) { setCart([]); window.localStorage.setItem("anyx-cart", "[]"); window.dispatchEvent(new Event("anyx-cart-updated")); setCartOpen(false); } }}>Continue to checkout <ArrowRight size={17}/></button><small>Order request is linked to your customer workspace.</small></div>
     </aside></div>}
   </div>;
 }
