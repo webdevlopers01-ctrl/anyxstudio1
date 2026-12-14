@@ -17,10 +17,11 @@ export function AuthRoleProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    const withTimeout = <T,>(promise: Promise<T>, ms: number) => Promise.race([
-      promise,
-      new Promise<T>((_, reject) => window.setTimeout(() => reject(new Error("Authentication check timed out")), ms)),
-    ]);
+    const withTimeout = <T,>(promise: PromiseLike<T>, ms: number): Promise<T> =>
+      Promise.race<T>([
+        Promise.resolve(promise),
+        new Promise<T>((_, reject) => window.setTimeout(() => reject(new Error("Authentication check timed out")), ms)),
+      ]);
     const load = async (knownUserId?: string) => {
       const id = knownUserId || (await withTimeout(client.auth.getSession(), 7000)).data.session?.user?.id || null;
       if (!id) { if (active) setState({ role: null, ready: true, userId: null }); return; }
