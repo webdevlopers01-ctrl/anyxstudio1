@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, Download, Heart, LogOut, Package, UserRound } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Order = { id: string; amount: number | string; status: string; created_at: string; order_items?: { product_name: string; quantity: number }[] };
@@ -11,7 +11,7 @@ type Request = { id: string; service: string; game: string | null; status: strin
 type DownloadAsset = { id: string; name: string; file_path: string | null };
 
 export default function Customer() {
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("Customer");
   const [orders, setOrders] = useState<Order[]>([]);
@@ -19,7 +19,7 @@ export default function Customer() {
   const [requests, setRequests] = useState<Request[]>([]);
   const [downloads, setDownloads] = useState<DownloadAsset[]>([]);
   const load = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) { location.href = "/login"; return; }
     const { data: profile } = await supabase.from("profiles").select("full_name,role").eq("id", user.id).maybeSingle();
     const role = profile?.role || "customer";
@@ -35,7 +35,7 @@ export default function Customer() {
     const { data: ownedAssets } = ownedProductIds.length ? await supabase.from("product_items").select("id,name,file_path").in("product_id", [...new Set(ownedProductIds)]) : { data: [] as any[] };
     setOrders((ordersResult.data as unknown as Order[]) || []); setWishlist((wishlistResult.data as unknown as Wishlist[]) || []); setRequests((requestsResult.data as unknown as Request[]) || []); setDownloads((ownedAssets as DownloadAsset[]) || []); setLoading(false);
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [supabase]);
   const removeWishlist = async (id: string) => { await supabase.from("wishlists").delete().eq("id", id); setWishlist(items => items.filter(item => item.id !== id)); };
   if (loading) return <main className="customer-shell grid place-items-center min-h-[60vh]">Loading your workspace…</main>;
   return <main className="customer-shell"><div className="container py-8"><header className="customer-head"><div><span className="section-label">Customer dashboard</span><h1>Welcome, {name}.</h1><p>Your live ANYX orders, requests, downloads and wishlist.</p></div><div className="flex gap-2"><button className="btn btn-secondary" onClick={async () => { await supabase.auth.signOut(); location.href = "/"; }}><LogOut size={15} /> Logout</button><Link href="/contact" className="btn btn-primary">Start a project <ArrowUpRight size={16} /></Link></div></header>
