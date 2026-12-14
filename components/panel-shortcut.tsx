@@ -16,7 +16,7 @@ export function PanelShortcut() {
 
   useEffect(() => {
     const load = async (user?: { id: string } | null) => {
-      const currentUser = user === undefined ? (await supabase.auth.getSession()).data.session?.user : user;
+      const currentUser = user === undefined ? (await supabase.auth.getUser()).data.user : user;
       if (!currentUser) { setHref(null); return; }
       // Show a safe admin shortcut immediately for a signed-in studio account.
       // The profile lookup below refines it for creative roles or hides it for customers.
