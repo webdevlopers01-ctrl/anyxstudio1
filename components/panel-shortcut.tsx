@@ -15,17 +15,14 @@ export function PanelShortcut() {
   const [href, setHref] = useState<string | null>(null);
 
   useEffect(() => {
-    const load = async (user?: { id: string } | null) => {
-      const currentUser = user === undefined ? (await supabase.auth.getUser()).data.user : user;
-      if (!currentUser) { setHref(null); return; }
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", currentUser.id).maybeSingle();
+    const load = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
       if (adminRoles.has(profile?.role || "")) setHref("/admin");
       else if (creativeRoles.has(profile?.role || "")) setHref("/artist");
-      else setHref(null);
     };
     load();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => load(session?.user || null));
-    return () => subscription.unsubscribe();
   }, [supabase]);
 
   if (!href || pathname === href) return null;
