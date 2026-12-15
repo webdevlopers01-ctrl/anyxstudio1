@@ -22,7 +22,7 @@ alter table public.project_requests add constraint project_requests_status_check
   check (status in ('requested', 'reviewing', 'quoted', 'accepted', 'declined', 'rejected', 'assigned', 'in_progress', 'review', 'revision', 'completed'));
 drop policy if exists "owner and admins view project requests" on public.project_requests;
 create policy "owner and admins view project requests" on public.project_requests for select to authenticated
-using (exists (select 1 from public.profiles where id = (select auth.uid()) and active = true and role in ('owner', 'admin')));
+using (exists (select 1 from public.profiles where id = (select auth.uid()) and active = true and role::text in ('owner', 'admin', 'manager', 'store_manager', 'support')));
 drop policy if exists "owner and admins update project requests" on public.project_requests;
 create policy "owner and admins update project requests" on public.project_requests for update to authenticated
 using (exists (select 1 from public.profiles where id = (select auth.uid()) and active = true and role in ('owner', 'admin')))

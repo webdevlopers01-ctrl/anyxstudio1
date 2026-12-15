@@ -41,8 +41,21 @@ export default function Admin() {
       .select("id,customer_id,customer_name,email,service,game,requirements,deadline,status,reference_files,quoted_price,quote_message,quoted_at,responded_at,created_at")
       .order("created_at", { ascending: false });
     if (error) {
-      setRequestError("Quotation database migration is required before custom orders can be managed.");
-      setRequests([]);
+      // Keep incoming requests visible even when the quotation migration has
+      // not yet been applied. The owner can still review the original brief.
+      const fallback = await supabase.from("project_requests")
+        .select("id,customer_id,customer_name,email,service,game,requirements,deadline,status,reference_files,created_at")
+        .order("created_at", { ascending: false });
+      if (fallback.error) {
+        setRequestError("Could not load requests: " + fallback.error.message);
+        setRequests([]);
+        return;
+      }
+      setRequestError("Requests are loaded, but quotation fields are not installed yet. Run the Custom Order Quotations SQL migration to send prices.");
+      const fallbackRows = (fallback.data || []).map(request => ({
+        ...request, quoted_price: null, quote_message: null, quoted_at: null, responded_at: null
+      }));
+      setRequests(fallbackRows);
       return;
     }
     setRequestError("");
