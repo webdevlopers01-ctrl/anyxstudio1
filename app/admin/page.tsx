@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Bell, ClipboardList, ImagePlus, LockKeyhole, Package, ShieldCheck, Users, Pencil, Trash2, X, Save, Search } from "lucide-react";
+import { Bell, ClipboardList, ImagePlus, LockKeyhole, Package, ShieldCheck, Users, Pencil, Trash2, X, Save, Search, FileText, ExternalLink, Send, XCircle, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { LoginButton, LogoutButton } from "@/components/login-button";
 import { OwnerTeamManager } from "@/components/owner-team-manager";
@@ -20,6 +20,10 @@ export default function Admin() {
   const [tasks, setTasks] = useState<any[]>([]);
   const [trackedProjectId, setTrackedProjectId] = useState<string | null>(null);
   const [requests, setRequests] = useState<any[]>([]);
+  const [quoteDrafts, setQuoteDrafts] = useState<Record<string, { price: string; note: string }>>({});
+  const [requestBusyId, setRequestBusyId] = useState<string | null>(null);
+  const [requestMessage, setRequestMessage] = useState("");
+  const [requestError, setRequestError] = useState("");
   const [publishedProducts, setPublishedProducts] = useState<any[]>([]);
   const [manageCategory, setManageCategory] = useState("All"); const [manageSearch, setManageSearch] = useState(""); const [editingProduct, setEditingProduct] = useState<any | null>(null); const [manageError, setManageError] = useState(""); const [savingProduct, setSavingProduct] = useState(false);
   const [title, setTitle] = useState(""); const [brief, setBrief] = useState(""); const [clientId, setClientId] = useState(""); const [artistId, setArtistId] = useState(""); const [deadline, setDeadline] = useState("");
@@ -32,6 +36,30 @@ export default function Admin() {
     if (!error) setPublishedProducts(data || []);
   };
 
+  const loadRequests = async () => {
+    const { data, error } = await supabase.from("project_requests")
+      .select("id,customer_id,customer_name,email,service,game,requirements,deadline,status,reference_files,quoted_price,quote_message,quoted_at,responded_at,created_at")
+      .order("created_at", { ascending: false });
+    if (error) {
+      setRequestError("Quotation database migration is required before custom orders can be managed.");
+      setRequests([]);
+      return;
+    }
+    setRequestError("");
+    const rows = data || [];
+    setRequests(rows);
+    setQuoteDrafts(current => {
+      const next = { ...current };
+      rows.forEach(request => {
+        if (!next[request.id]) next[request.id] = {
+          price: request.quoted_price == null ? "" : String(request.quoted_price),
+          note: request.quote_message || ""
+        };
+      });
+      return next;
+    });
+  };
+
   const load = async () => {
     if (!userId) { setNeedsLogin(true); setReady(true); return; }
     if (!["owner", "admin", "manager", "store_manager", "support"].includes(authRole || "")) {
@@ -41,20 +69,52 @@ export default function Admin() {
     setRole(authRole || "admin");
     setReady(true);
 
-    const [clientResult, artistResult, projectResult, taskResult, requestResult, productResult] = await Promise.all([
+    const [clientResult, artistResult, projectResult, taskResult, productResult] = await Promise.all([
       supabase.from("clients").select("id,name").order("created_at", { ascending: false }),
       supabase.from("profiles").select("id,full_name").eq("role", "artist"),
       supabase.from("projects").select("id,client_id,title,status,created_at").order("created_at", { ascending: false }),
       supabase.from("tasks").select("id,project_id,artist_id,brief,status,deadline").order("deadline", { ascending: true }),
-      supabase.from("project_requests").select("id,customer_name,service,game,requirements,deadline,status").order("created_at", { ascending: false }),
       supabase.from("products").select("id,name,price,category,game,description,status,product_type,cover_image_url,created_at").order("created_at", { ascending: false })
     ]);
     setClients(clientResult.data || []);
     setArtists(artistResult.data || []);
     setProjects(projectResult.data || []);
     setTasks(taskResult.data || []);
-    setRequests(requestResult.data || []);
     setPublishedProducts(productResult.data || []);
+    await loadRequests();
+  };
+
+  const sendRequestQuote = async (request: any) => {
+    const draft = quoteDrafts[request.id];
+    const amount = Number(draft?.price);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setRequestError("Enter a valid quotation amount greater than ₹0.");
+      setRequestMessage("");
+      return;
+    }
+    setRequestBusyId(request.id); setRequestError(""); setRequestMessage("");
+    const { error } = await supabase.rpc("owner_quote_project_request", {
+      target_request_id: request.id, quote_amount: amount, quote_message: draft?.note?.trim() || null
+    });
+    if (error) setRequestError(error.message || "Quotation could not be sent.");
+    else { setRequestMessage("Price sent to the customer. They can accept or decline it from their workspace."); await loadRequests(); }
+    setRequestBusyId(null);
+  };
+
+  const rejectCustomerRequest = async (request: any) => {
+    const reason = quoteDrafts[request.id]?.note?.trim() || "";
+    if (!window.confirm("Reject this custom order request? The customer will see this decision.")) return;
+    setRequestBusyId(request.id); setRequestError(""); setRequestMessage("");
+    const { error } = await supabase.rpc("owner_reject_project_request", { target_request_id: request.id, rejection_message: reason || null });
+    if (error) setRequestError(error.message || "Request could not be rejected.");
+    else { setRequestMessage("Custom order request rejected."); await loadRequests(); }
+    setRequestBusyId(null);
+  };
+
+  const openRequestFile = async (path: string) => {
+    const { data, error } = await supabase.storage.from("anyx-uploads").createSignedUrl(path, 300);
+    if (error || !data?.signedUrl) { setRequestError("Reference file could not be opened. Check the anyx-uploads storage policy."); return; }
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
   };
   useEffect(() => {
     if (!authReady) return;
@@ -93,7 +153,36 @@ export default function Admin() {
       </article>)}{!manageableProducts.length && <div className="empty-state"><h3>No products in this category.</h3><p>Change the category filter or publish a new product.</p></div>}</div>
     </section>}
     {editingProduct && <div className="manage-product-overlay" onClick={() => setEditingProduct(null)}><section className="manage-product-editor" role="dialog" aria-modal="true" aria-labelledby="edit-product-title" onClick={event => event.stopPropagation()}><header><div><span className="section-label">Inventory editor</span><h2 id="edit-product-title">Edit product</h2></div><button type="button" onClick={() => setEditingProduct(null)} aria-label="Close editor"><X size={20}/></button></header><form onSubmit={updateProduct} className="space-y-3"><label>Product name<input className="input" required value={editingProduct.name} onChange={event => setEditingProduct({ ...editingProduct, name: event.target.value })}/></label><label>Price (INR)<input className="input" required type="number" min="0" value={editingProduct.price} onChange={event => setEditingProduct({ ...editingProduct, price: event.target.value })}/></label><label>Category<select className="input" value={editingProduct.category} onChange={event => setEditingProduct({ ...editingProduct, category: event.target.value })}>{shopCategories.map(item => <option key={item}>{item}</option>)}</select></label><label>Game<select className="input" value={editingProduct.game || games[0]} onChange={event => setEditingProduct({ ...editingProduct, game: event.target.value })}>{games.map(item => <option key={item}>{item}</option>)}</select></label><label>Description<textarea className="input min-h-24" value={editingProduct.description || ""} onChange={event => setEditingProduct({ ...editingProduct, description: event.target.value })}/></label><label>Status<select className="input" value={editingProduct.status || "draft"} onChange={event => setEditingProduct({ ...editingProduct, status: event.target.value })}><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></select></label>{manageError && <p className="owner-team-error">{manageError}</p>}<button className="btn btn-primary w-full" disabled={savingProduct}>{savingProduct ? "Saving…" : <><Save size={16}/> Save changes</>}</button></form></section></div>}
-    <section className="request-queue"><div><span className="section-label">New customer requests</span><h2>Review queue</h2></div>{requests.slice(0, 4).map(request => <div className="request-row" key={request.id}><div><b>{request.customer_name}</b><span>{request.service} · {request.game || "General"}</span><p>{request.requirements}</p></div><div><small>{request.deadline || "No deadline"}</small><strong>{request.status}</strong></div></div>)}{!requests.length && <p className="muted mt-4 text-sm">New requests will appear here after the Supabase migration is applied.</p>}</section>
+    <section className="custom-orders-panel">
+      <div className="custom-orders-heading">
+        <div><span className="section-label">Customer custom orders</span><h2>Custom Order Requests</h2><p>Review each brief, decide the price and send a quotation to the customer.</p></div>
+        <span className="custom-orders-count">{requests.filter(request => ["requested", "reviewing", "quoted"].includes(request.status)).length} awaiting action</span>
+      </div>
+      {requestError && <p className="custom-orders-error">{requestError}</p>}
+      {requestMessage && <p className="custom-orders-success"><CheckCircle2 size={16}/>{requestMessage}</p>}
+      <div className="custom-orders-list">
+        {requests.map(request => {
+          const files = Array.isArray(request.reference_files) ? request.reference_files : [];
+          const draft = quoteDrafts[request.id] || { price: request.quoted_price == null ? "" : String(request.quoted_price), note: request.quote_message || "" };
+          const canQuote = ["requested", "reviewing", "quoted"].includes(request.status);
+          return <article className="custom-order-card" key={request.id}>
+            <header className="custom-order-card-head">
+              <div><span className="custom-order-id">CUSTOM REQUEST · {new Date(request.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span><h3>{request.customer_name}</h3><p>{request.service} · {request.game || "General"}</p></div>
+              <span className={"custom-order-status status-" + request.status}>{request.status.replace(/_/g, " ")}</span>
+            </header>
+            <div className="custom-order-brief"><span>Customer brief</span><p>{request.requirements}</p></div>
+            <div className="custom-order-details"><span><b>Email</b>{request.email || "Not provided"}</span><span><b>Deadline</b>{request.deadline || "Flexible / not specified"}</span></div>
+            {files.length > 0 && <div className="custom-order-files"><b><FileText size={15}/> Reference files</b>{files.map((file: any, index: number) => <button type="button" key={file.path || index} onClick={() => void openRequestFile(file.path)}><ExternalLink size={13}/>{file.name || "Open reference"}</button>)}</div>}
+            {canQuote ? <div className="custom-order-quote">
+              <div><span className="custom-order-quote-label">Your quotation</span><label>Set project price (INR)<input className="input" type="number" min="1" step="1" placeholder="e.g. 1500" value={draft.price} onChange={event => setQuoteDrafts(current => ({ ...current, [request.id]: { ...draft, price: event.target.value } }))}/></label></div>
+              <label>Message / scope clarification<textarea className="input" rows={2} placeholder="What is included in this price? Any delivery details..." value={draft.note} onChange={event => setQuoteDrafts(current => ({ ...current, [request.id]: { ...draft, note: event.target.value } }))}/></label>
+              <div className="custom-order-actions"><button type="button" className="custom-order-send" disabled={requestBusyId === request.id} onClick={() => void sendRequestQuote(request)}><Send size={15}/>{requestBusyId === request.id ? "Sending…" : request.status === "quoted" ? "Update & resend price" : "Send price to customer"}</button><button type="button" className="custom-order-reject" disabled={requestBusyId === request.id} onClick={() => void rejectCustomerRequest(request)}><XCircle size={15}/>Reject request</button></div>
+            </div> : <div className="custom-order-quote-result"><b>{request.status === "accepted" ? "Customer accepted the quotation" : request.status === "declined" ? "Customer declined the quotation" : request.status === "rejected" ? "Request rejected by studio" : "Request status"}</b>{request.quoted_price != null && <strong>₹{Number(request.quoted_price).toLocaleString("en-IN")}</strong>}{request.quote_message && <p>{request.quote_message}</p>}</div>}
+          </article>;
+        })}
+        {!requests.length && !requestError && <div className="custom-orders-empty"><FileText size={25}/><h3>No custom order requests yet</h3><p>New customer briefs will appear here as soon as they are submitted.</p></div>}
+      </div>
+    </section>
     <section className="control-grid"><Panel title="Assign project"><form onSubmit={assign} className="space-y-3"><div className="assignment-flow"><span>Project</span><span>Assign employee</span><span>Deadline</span></div><select className="input" required value={clientId} onChange={event => setClientId(event.target.value)}><option value="">Select customer</option>{clients.map(client => <option key={client.id} value={client.id}>{client.name}</option>)}</select><select className="input" required value={artistId} onChange={event => setArtistId(event.target.value)}><option value="">Select designer / artist</option>{artists.map(artist => <option key={artist.id} value={artist.id}>{artist.full_name || artist.id}</option>)}</select><input className="input" required placeholder="Project title" value={title} onChange={event => setTitle(event.target.value)} /><textarea className="input min-h-24" required placeholder="Sanitized requirements" value={brief} onChange={event => setBrief(event.target.value)} /><input className="input" type="date" value={deadline} onChange={event => setDeadline(event.target.value)} /><button className="btn btn-primary w-full">Assign project</button></form></Panel><Panel title="Publish product or package"><form onSubmit={addProduct} className="space-y-3"><input className="input" required placeholder="Product / package name" value={productName} onChange={event => setProductName(event.target.value)} /><select className="input" value={productType} onChange={event => setProductType(event.target.value as "product" | "package")}><option value="product">Single product</option><option value="package">Package / bundle</option></select><select className="input" value={category} onChange={event => setCategory(event.target.value)}>{shopCategories.map(item => <option key={item}>{item}</option>)}</select><select className="input" value={game} onChange={event => setGame(event.target.value)}>{games.map(item => <option key={item}>{item}</option>)}</select><input className="input" required type="number" min="0" placeholder="Price INR" value={price} onChange={event => setPrice(event.target.value)} /><label className="admin-product-image"><ImagePlus size={18}/><span>Product cover image <small>JPG, PNG or WebP · up to 10 MB</small></span><input className="input" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { setProductCover(event.target.files?.[0] || null); setProductError(""); }} /><b>{productCover ? productCover.name : "No image selected"}</b></label>{productType === "package" && <textarea className="input min-h-24" placeholder="Package items, one per line" value={packageItems} onChange={event => setPackageItems(event.target.value)} />}{productError && <p className="owner-team-error">{productError}</p>}<button disabled={publishing} className="btn btn-secondary w-full">{publishing ? "Publishing…" : "Publish to shop"}</button></form></Panel></section>
     <section className="activity-panel"><div className="flex justify-between gap-4 items-end"><div><span className="section-label">Project pipeline</span><h2>Live production queue</h2></div><span className="text-xs text-zinc-500">{projectStages.join(" → ")}</span></div><div className="project-list">{projects.slice(0, 8).map(project => { const task = tasks.find(item => item.project_id === project.id); const progress = taskProgress[task?.status] || 0; return <div className="project-row" key={project.id}><div><b>{project.title}</b><span>{task?.status || project.status || "requested"} · {progress}%</span></div><button className="project-track" onClick={() => setTrackedProjectId(project.id)}>Track project <span>→</span></button></div>})}{!projects.length && <div className="empty-state"><h3>No projects assigned yet.</h3><p>Assigned projects will appear here.</p></div>}</div>{trackedProject && <section className="project-tracker" aria-live="polite"><div className="project-tracker-head"><div><span className="section-label">Project tracker</span><h3>{trackedProject.title}</h3></div><button aria-label="Close project tracking" className="icon-button" onClick={() => setTrackedProjectId(null)}>×</button></div><div className="project-progress"><div><b>{taskProgress[trackedTask?.status] || 0}% complete</b><span>{trackedTask?.status?.replace("_", " ") || trackedProject.status || "Requested"}</span></div><i><em style={{ width: `${taskProgress[trackedTask?.status] || 0}%` }} /></i></div><div className="project-tracker-grid"><div><small>Assigned to</small><b>{trackedArtist?.full_name || "Unassigned"}</b></div><div><small>Customer</small><b>{trackedClient?.name || "Not linked"}</b></div><div><small>Deadline</small><b>{trackedTask?.deadline ? new Date(`${trackedTask.deadline}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "No deadline"}</b></div><div><small>Current stage</small><b>{trackedTask?.status?.replace("_", " ") || trackedProject.status || "Requested"}</b></div></div>{trackedTask?.brief && <p className="project-tracker-brief">{trackedTask.brief}</p>}</section>}</section>
   </div></main>;
