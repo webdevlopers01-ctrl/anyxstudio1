@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { LogOut } from "lucide-react";
 
-export function LoginButton({ next = "/customer", className = "anyx-google-login", label = "Continue with Google", switchAccount = false }: { next?: "/customer" | "/admin"; className?: string; label?: string; switchAccount?: boolean }) {
+export function LoginButton({ next = "/customer", className = "anyx-google-login", label = "Continue with Google", switchAccount = false }: { next?: "/customer" | "/admin" | "/contact"; className?: string; label?: string; switchAccount?: boolean }) {
   const signIn = async () => {
     const client = createClient();
     if (switchAccount) await client.auth.signOut({ scope: "local" });

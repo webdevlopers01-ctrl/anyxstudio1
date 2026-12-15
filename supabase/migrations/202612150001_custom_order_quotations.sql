@@ -5,6 +5,18 @@ alter table public.project_requests
   add column if not exists quote_message text,
   add column if not exists quoted_at timestamptz,
   add column if not exists responded_at timestamptz;
+-- Link older guest requests to a matching existing customer account where the
+-- submitted email exactly matches the account email.
+update public.project_requests r
+set customer_id = u.id
+from auth.users u
+join public.profiles p on p.id = u.id
+where r.customer_id is null
+  and r.email is not null
+  and lower(btrim(r.email)) = lower(btrim(u.email))
+  and p.active = true
+  and p.role::text = 'customer';
+
 alter table public.project_requests drop constraint if exists project_requests_status_check;
 alter table public.project_requests add constraint project_requests_status_check
   check (status in ('requested', 'reviewing', 'quoted', 'accepted', 'declined', 'rejected', 'assigned', 'in_progress', 'review', 'revision', 'completed'));
