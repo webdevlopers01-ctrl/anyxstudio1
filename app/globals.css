@@ -655,24 +655,24 @@ img,video,iframe,svg,canvas{max-width:100%}input,select,textarea{max-width:100%}
 @media(max-width:720px){.anyx-bottom-dock{width:calc(100% - 12px)!important}.anyx-dock-links a{font-size:7px!important}.anyx-dock-links a svg{width:17px;height:17px}}
 
 /* Homepage-only roaming ANYX mascot — layering and movement fix */
-.anyx-home-mascot-zone{position:absolute;z-index:18;left:clamp(10px,4vw,60px);right:clamp(10px,4vw,60px);bottom:88px;height:clamp(148px,23vh,184px);overflow:visible;pointer-events:none;isolation:isolate;}
-.anyx-home-mascot{position:absolute;width:clamp(76px,9vw,104px);height:clamp(96px,12vw,132px);display:flex;align-items:center;justify-content:center;will-change:left,top;transform:translate(-50%,-50%);transition:left 2.8s cubic-bezier(.22,.7,.22,1),top 2.8s cubic-bezier(.22,.7,.22,1);}
-.anyx-mascot-character{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform-origin:center center;transition:transform .38s ease;}
-.anyx-mascot-character.face-right{transform:perspective(500px) rotateY(0deg);}
-.anyx-mascot-character.face-left{transform:perspective(500px) rotateY(180deg);}
-.anyx-mascot-svg{position:relative;z-index:2;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 9px 12px rgba(37,26,67,.2));animation:anyx-mascot-bob 1.65s ease-in-out infinite;}
-.anyx-home-mascot.walk .anyx-mascot-svg{animation:anyx-mascot-walk .48s ease-in-out infinite alternate;}
-.anyx-home-mascot.jump .anyx-mascot-svg{animation:anyx-mascot-jump .85s cubic-bezier(.2,.7,.2,1) infinite;}
-.anyx-home-mascot.think .anyx-mascot-svg{animation:anyx-mascot-think 1.4s ease-in-out infinite;}
-.anyx-home-mascot.celebrate .anyx-mascot-svg{animation:anyx-mascot-celebrate .7s ease-in-out infinite alternate;}
-.anyx-mascot-shadow{position:absolute;z-index:1;bottom:0;left:22%;width:56%;height:9px;border-radius:50%;background:rgba(64,43,101,.17);filter:blur(5px);}
-.anyx-mascot-bubble{position:absolute;z-index:30;left:50%;bottom:calc(100% - 2px);width:max-content;max-width:min(245px,68vw);padding:10px 14px;border:1px solid rgba(123,94,182,.2);border-radius:17px 17px 17px 5px;background:rgba(255,255,255,.98);box-shadow:0 10px 28px rgba(52,35,88,.2);color:#3c3153;font-size:clamp(10px,1.2vw,12px);font-weight:800;line-height:1.4;text-align:left;opacity:0;visibility:hidden;transform:translate(-50%,8px) scale(.96);transition:opacity .3s ease,transform .3s ease,visibility .3s ease;white-space:normal;pointer-events:none;}
+.anyx-home-mascot-zone{position:absolute;z-index:40;left:clamp(10px,4vw,60px);right:clamp(10px,4vw,60px);bottom:88px;height:clamp(176px,22vh,204px);overflow:visible;pointer-events:none;isolation:isolate;}
+.anyx-home-mascot{position:absolute;width:clamp(112px,12vw,150px);height:clamp(150px,16vw,198px);display:flex;align-items:center;justify-content:center;will-change:left,top;transform:translate(-50%,-50%);transition:left 3s cubic-bezier(.22,.7,.22,1),top 3s cubic-bezier(.22,.7,.22,1);}
+.anyx-mascot-character{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform-origin:center center;transform-style:preserve-3d;backface-visibility:hidden;transition:transform .52s ease;}
+.anyx-mascot-character.face-right{transform:perspective(700px) rotateY(0deg);}
+.anyx-mascot-character.face-left{transform:perspective(700px) rotateY(180deg);}
+.anyx-mascot-art{position:relative;z-index:2;display:block;width:100%;height:100%;object-fit:contain;overflow:visible;filter:drop-shadow(0 9px 12px rgba(37,26,67,.2));animation:anyx-mascot-bob 1.65s ease-in-out infinite;user-select:none;-webkit-user-drag:none;}
+.anyx-home-mascot.walk .anyx-mascot-art{animation:anyx-mascot-walk .48s ease-in-out infinite alternate;}
+.anyx-home-mascot.jump .anyx-mascot-art{animation:anyx-mascot-jump .85s cubic-bezier(.2,.7,.2,1) infinite;}
+.anyx-home-mascot.think .anyx-mascot-art{animation:anyx-mascot-think 1.4s ease-in-out infinite;}
+.anyx-home-mascot.celebrate .anyx-mascot-art{animation:anyx-mascot-celebrate .7s ease-in-out infinite alternate;}
+.anyx-mascot-shadow{position:absolute;z-index:1;bottom:1px;left:23%;width:54%;height:8px;border-radius:50%;background:rgba(64,43,101,.17);filter:blur(5px);}
+.anyx-mascot-bubble{position:absolute;z-index:50;left:50%;bottom:calc(100% + 7px);width:max-content;max-width:min(245px,68vw);padding:10px 14px;border:1px solid rgba(123,94,182,.2);border-radius:17px 17px 17px 5px;background:rgba(255,255,255,.98);box-shadow:0 10px 28px rgba(52,35,88,.2);color:#3c3153;font-size:clamp(10px,1.2vw,12px);font-weight:800;line-height:1.4;text-align:left;opacity:0;visibility:hidden;transform:translate(-50%,8px) scale(.96);transition:opacity .3s ease,transform .3s ease,visibility .3s ease;white-space:normal;pointer-events:none;}
 .anyx-mascot-bubble:after{content:"";position:absolute;left:24px;bottom:-6px;width:10px;height:10px;background:#fff;border-right:1px solid rgba(123,94,182,.2);border-bottom:1px solid rgba(123,94,182,.2);transform:rotate(45deg);}
 .anyx-mascot-bubble.is-visible{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);}
 @keyframes anyx-mascot-bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
-@keyframes anyx-mascot-walk{from{translate:0 -1px;rotate:-3deg}to{translate:0 2px;rotate:3deg}}
-@keyframes anyx-mascot-jump{0%,100%{translate:0 0}50%{translate:0 -23px}}
-@keyframes anyx-mascot-think{0%,100%{rotate:0deg}50%{rotate:-7deg}}
-@keyframes anyx-mascot-celebrate{from{translate:0 0;rotate:-5deg}to{translate:0 -15px;rotate:5deg}}
-@media(max-width:640px){.anyx-home-mascot-zone{left:8px;right:8px;bottom:82px;height:clamp(140px,18vh,162px)}.anyx-home-mascot{width:72px;height:94px}.anyx-mascot-bubble{max-width:min(190px,65vw);padding:8px 11px;font-size:10px}}
-@media(prefers-reduced-motion:reduce){.anyx-home-mascot,.anyx-mascot-character,.anyx-mascot-svg,.anyx-mascot-bubble{animation:none!important;transition:none!important}}
+@keyframes anyx-mascot-walk{from{translate:0 -1px;rotate:-1.5deg}to{translate:0 2px;rotate:1.5deg}}
+@keyframes anyx-mascot-jump{0%,100%{translate:0 0}50%{translate:0 -16px}}
+@keyframes anyx-mascot-think{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+@keyframes anyx-mascot-celebrate{from{translate:0 0;rotate:-2deg}to{translate:0 -10px;rotate:2deg}}
+@media(max-width:640px){.anyx-home-mascot-zone{left:8px;right:8px;bottom:82px;height:clamp(166px,20vh,190px)}.anyx-home-mascot{width:104px;height:141px}.anyx-mascot-bubble{max-width:min(190px,65vw);padding:8px 11px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.anyx-home-mascot,.anyx-mascot-character,.anyx-mascot-art,.anyx-mascot-bubble{animation:none!important;transition:none!important}}
