@@ -10,50 +10,51 @@ const HELP_LINES = [
   "Need a custom poster or stream overlay? 💡",
 ];
 
-type Pose = "idle" | "walk" | "jump" | "think" | "celebrate";
+type Pose = "idle" | "walk";
 
 export function HomeMascot() {
-  const [position, setPosition] = useState({ x: 18, y: 50 });
+  const [position, setPosition] = useState({ x: 16, y: 50 });
   const [facing, setFacing] = useState<1 | -1>(1);
   const [pose, setPose] = useState<Pose>("idle");
   const [message, setMessage] = useState(0);
   const [bubbleVisible, setBubbleVisible] = useState(true);
 
   useEffect(() => {
-    let moveStep = 0;
-    let poseTimer: number | undefined;
-    let messageSwapTimer: number | undefined;
+    let movingRight = true;
+    let walkStopTimer: number | undefined;
+    let bubbleSwapTimer: number | undefined;
 
-    const moveTimer = window.setInterval(() => {
+    const walkAcrossHero = () => {
       if (document.hidden) return;
 
-      setPosition((current) => {
-        const nextX = current.x < 50 ? 82 : 18;
-        const nextY = [49, 53, 47, 51][moveStep % 4];
-        setFacing(nextX > current.x ? 1 : -1);
-        return { x: nextX, y: nextY };
-      });
-
+      const nextX = movingRight ? 84 : 16;
+      setFacing(movingRight ? 1 : -1);
       setPose("walk");
-      if (poseTimer) window.clearTimeout(poseTimer);
-      poseTimer = window.setTimeout(() => setPose("idle"), 2850);
-      moveStep += 1;
-    }, 3500);
+      setPosition({ x: nextX, y: movingRight ? 49 : 51 });
+
+      if (walkStopTimer) window.clearTimeout(walkStopTimer);
+      walkStopTimer = window.setTimeout(() => setPose("idle"), 3050);
+      movingRight = !movingRight;
+    };
+
+    const firstWalk = window.setTimeout(walkAcrossHero, 900);
+    const movementTimer = window.setInterval(walkAcrossHero, 3900);
 
     const messageTimer = window.setInterval(() => {
       setBubbleVisible(false);
-      if (messageSwapTimer) window.clearTimeout(messageSwapTimer);
-      messageSwapTimer = window.setTimeout(() => {
+      if (bubbleSwapTimer) window.clearTimeout(bubbleSwapTimer);
+      bubbleSwapTimer = window.setTimeout(() => {
         setMessage((current) => (current + 1) % HELP_LINES.length);
         setBubbleVisible(true);
       }, 380);
     }, 5600);
 
     return () => {
-      window.clearInterval(moveTimer);
+      window.clearTimeout(firstWalk);
+      window.clearInterval(movementTimer);
       window.clearInterval(messageTimer);
-      if (poseTimer) window.clearTimeout(poseTimer);
-      if (messageSwapTimer) window.clearTimeout(messageSwapTimer);
+      if (walkStopTimer) window.clearTimeout(walkStopTimer);
+      if (bubbleSwapTimer) window.clearTimeout(bubbleSwapTimer);
     };
   }, []);
 
@@ -66,16 +67,12 @@ export function HomeMascot() {
         <div className={"anyx-mascot-bubble " + (bubbleVisible ? "is-visible" : "")} aria-live="polite">
           {HELP_LINES[message]}
         </div>
-        <div className={"anyx-mascot-character " + (facing === 1 ? "face-right" : "face-left")}>
-          <img
-            className="anyx-mascot-art"
-            src="/assets/team-lucid-mascot.webp"
-            alt="ANYX Studio Team Lucid gaming mascot"
-            draggable={false}
-            decoding="async"
-          />
-          <span className="anyx-mascot-shadow" />
+        <div className={"anyx-mascot-puppet " + (facing === 1 ? "face-right" : "face-left")} aria-label="Team Lucid mascot walking">
+          <div className="anyx-mascot-upper" />
+          <div className="anyx-mascot-leg anyx-mascot-leg-left" />
+          <div className="anyx-mascot-leg anyx-mascot-leg-right" />
         </div>
+        <span className="anyx-mascot-shadow" />
       </div>
     </div>
   );
