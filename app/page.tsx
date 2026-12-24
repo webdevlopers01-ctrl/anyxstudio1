@@ -10,12 +10,8 @@ export default async function Home() {
   const { data: homeMedia } = await supabase.from("home_media_slots").select("section_key,slot_number,image_url").order("slot_number", { ascending: true });
   const cardMedia = Array.from({ length: 18 }, (_, index) => homeMedia?.find(item => item.section_key === "card" && item.slot_number === index + 1)?.image_url || null);
   const logoMedia = Array.from({ length: 8 }, (_, index) => homeMedia?.find(item => item.section_key === "logo" && item.slot_number === index + 1)?.image_url || null);
-  const gallery = [
-    ["Valorant", "Roster Reveal", "GFX"], ["BGMI", "Finals Poster", "POSTER"], ["Free Fire", "Velocity Edit", "MOTION"], ["Esports", "Team Identity", "BRANDING"], ["Stream", "Neon Overlay", "STREAM"], ["VFX", "Impact Frames", "VFX"],
-  ];
   const rows = [cardMedia.slice(0, 6), cardMedia.slice(6, 12), cardMedia.slice(12, 18)];
-  const showcaseImages = ["/assets/work/work-01.png", "/assets/work/work-02.jpg", "/assets/work/work-03.jpg", "/assets/work/work-04.jpg", "/assets/work/work-05.jpg", "/assets/work/work-06.jpg", "/assets/work/work-07.jpg", "/assets/work/work-08.jpg", "/assets/work/work-09.jpg", "/assets/work/work-10.jpg", "/assets/work/work-11.jpg"];
-  return <><>{showcaseImages.map(image => <link key={image} rel="preload" as="image" href={image} />)}</><main className="anyx-reference-home">
+  return <main className="anyx-reference-home">
     <section className="anyx-ref-hero" data-scrollfx="hero">
       <div className="anyx-ref-haze haze-one"/><div className="anyx-ref-haze haze-two"/><div className="anyx-ref-haze haze-three"/>
       <div className="anyx-ref-availability" data-scrollfx-child><i/> Available for new drops <span>•</span> GFX · VFX · Motion</div>
@@ -50,5 +46,5 @@ export default async function Home() {
     <section className="anyx-showcase-actions" data-scrollfx><p data-scrollfx-child>Want instant packs or a custom creative direction?</p><div data-scrollfx-child><Link href="/shop" className="anyx-ref-primary">Explore drops <ArrowUpRight size={17}/></Link><Link href="/contact" prefetch className="anyx-showcase-order">Customized work order <ArrowRight size={17}/></Link></div></section>
 
     <section className="anyx-ref-games"><span>BUILT FOR</span>{games.map(game=><b key={game}>{game}</b>)}</section>
-  </main></>;
+  </main>;
 }
