@@ -33,7 +33,8 @@ export default function Customer() {
       supabase.from("orders").select("id,amount,status,created_at,order_items(product_name,quantity)").eq("customer_id", user.id).order("created_at", { ascending: false }),
       supabase.from("wishlists").select("id,product_id,products(name,category,price)").eq("customer_id", user.id).order("created_at", { ascending: false }),
       supabase.from("project_requests").select("id,service,game,status,created_at,requirements,deadline,quoted_price,quote_message,quoted_at,responded_at").eq("customer_id", user.id).order("created_at", { ascending: false }),
-      supabase.from("order_items").select("product_id,product_name,orders!inner(customer_id,status)").eq("orders.customer_id", user.id)
+      supabase.from("order_items").select("product_id,product_name,orders!inner(customer_id,status)").eq("orders.customer_id", user.id),
+      supabase.from("anyx_customer_inventory").select("product_id").eq("customer_id", user.id)
     ]);
     const ownedProductIds = [...((ownedItemsResult.data || []) as any[]).filter(item => ["paid", "delivered"].includes(item.orders?.status)).map(item => item.product_id), ...((checkoutInventoryResult.data || []) as any[]).map(item => item.product_id)];
     const { data: ownedAssets } = ownedProductIds.length ? await supabase.from("product_items").select("id,name,file_path").in("product_id", [...new Set(ownedProductIds)]) : { data: [] as any[] };

@@ -56,3 +56,39 @@ export function ShopProductPage({ product, related }: { product: Product; relate
       setNotice("Could not open checkout. Please add this product to your cart again.");
     }
   };
+
+  return <main className="anyx-product-page">
+    <div className="container">
+      <div className="anyx-product-toplinks"><Link href="/shop" className="anyx-product-back"><ArrowLeft size={16}/> Back to Shop</Link><Link href="/cart" className="anyx-product-cart-link"><ShoppingBag size={16}/> View Cart</Link></div>
+      <section className="anyx-product-detail">
+        <div className="anyx-product-detail-visual">
+          {product.cover_image_url ? <img src={product.cover_image_url} alt={product.name}/> : <div className="anyx-product-placeholder"><span>ANYX STUDIO</span><b>{product.product_type === "package" ? "CREATIVE PACKAGE" : "DIGITAL ASSET"}</b></div>}
+        </div>
+        <div className="anyx-product-detail-info">
+          <div className="anyx-product-eyebrow">{product.category}{product.game ? " · " + product.game : ""}</div>
+          <h1>{product.name}</h1>
+          <div className="anyx-product-price">₹{Number(product.price).toLocaleString("en-IN")}</div>
+          <p className="anyx-product-description">{product.description || "Gaming creative asset pack from ANYX STUDIO."}</p>
+          <div className="anyx-product-meta"><span>{product.product_type === "package" ? "Package / Bundle" : "Digital Product"}</span><span><Check size={14}/> Digital delivery</span></div>
+          <div className="anyx-product-includes">
+            <h2>What's included</h2>
+            {loadingItems ? <p className="anyx-product-loading"><LoaderCircle size={16}/> Loading product details...</p> : items.length ? <ul>{items.map((item, i) => <li key={item.name + i}>{item.name}</li>)}</ul> : <p>Product details and included features will be shared by the ANYX team.</p>}
+          </div>
+          {notice && <p className="anyx-product-notice" role="status">{notice}</p>}
+          <div className="anyx-product-actions">
+            <button type="button" className="anyx-product-buy" onClick={buyNow} disabled={busy}>{busy ? "Opening cart..." : "Buy Now"} <ArrowRight size={17}/></button>
+            <button type="button" className="anyx-product-add" onClick={addToCart}><ShoppingBag size={17}/> {inCart ? "Added to Cart" : "Add to Cart"}</button>
+          </div>
+          <small className="anyx-product-note">Secure checkout · Digital delivery after payment.</small>
+        </div>
+      </section>
+      {related.length > 0 && <section className="anyx-related-products">
+        <div className="anyx-related-heading"><div><span>KEEP EXPLORING</span><h2>More in {product.category}</h2></div><Link href="/shop">View all products <ArrowRight size={15}/></Link></div>
+        <div className="anyx-related-grid">{related.map(item => <Link href={"/shop/" + encodeURIComponent(item.id)} className="anyx-related-card" key={item.id}>
+          <div className="anyx-related-image">{item.cover_image_url ? <img src={item.cover_image_url} alt={item.name}/> : <span>ANYX<br/>ASSET DROP</span>}</div>
+          <div className="anyx-related-copy"><span>{item.category}</span><h3>{item.name}</h3><b>₹{Number(item.price).toLocaleString("en-IN")}</b></div>
+        </Link>)}</div>
+      </section>}
+    </div>
+  </main>;
+}
