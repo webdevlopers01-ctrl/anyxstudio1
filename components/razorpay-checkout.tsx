@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import Script from "next/script";
+import { CheckCircle2, Download, X } from "lucide-react";
 
 declare global {
   interface Window {
@@ -13,6 +15,8 @@ export function RazorpayCheckout({ productIds, onSuccess }: { productIds: string
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [scriptReady, setScriptReady] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [inventoryPending, setInventoryPending] = useState(false);
 
   const pay = async () => {
     if (busy || !productIds.length) return;
@@ -41,8 +45,10 @@ export function RazorpayCheckout({ productIds, onSuccess }: { productIds: string
             });
             const verification = await verify.json();
             if (!verify.ok && !verification.pendingWebhook) throw new Error(verification.error || "Payment verification failed.");
-            setMessage(verification.pendingWebhook ? "Payment received and verified. Your digital inventory will update shortly." : "Payment successful! Your products are now in your ANYX inventory.");
+            setInventoryPending(Boolean(verification.pendingWebhook));
             onSuccess?.();
+            setShowSuccess(true);
+            setMessage("");
           } catch (error) {
             setMessage(error instanceof Error ? error.message : "Payment received. Verification is pending; do not pay again.");
           } finally { setBusy(false); }
@@ -66,5 +72,17 @@ export function RazorpayCheckout({ productIds, onSuccess }: { productIds: string
       {busy ? "Processing…" : !scriptReady ? "Loading secure checkout…" : "Pay securely with Razorpay"}
     </button>
     {message && <p role="status">{message}</p>}
+    {showSuccess && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" role="presentation}>
+      <section className="relative w-full max-w-md rounded-2xl border border-white/15 bg-[#17131f] p-7 text-center text-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="anyx-purchase-success-title">
+        <button type="button" onClick={() => setShowSuccess(false)} className="absolute right-4 top-4 rounded-full p-2 text-white/65 transition hover:bg-white/10 hover:text-white" aria-label="Close success message"><X size={18}/></button>
+        <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-emerald-400/15 text-emerald-400"><CheckCircle2 size={36}/></div>
+        <h2 id="anyx-purchase-success-title" className="text-2xl font-semibold">Purchase Successful!</h2>
+        <p className="mt-2 text-sm leading-6 text-white/70">{inventoryPending ? "Your payment has been verified. Your purchased files may take a moment to appear in your inventory." : "Your payment is confirmed. Your purchased files are available in your ANYX inventory."}</p>
+        <Link href="/customer#purchased-assets" onClick={() => setShowSuccess(false)} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-5 py-3 font-semibold text-white transition hover:bg-violet-400">
+          <Download size={18}/> See Inventory
+        </Link>
+        <button type="button" onClick={() => setShowSuccess(false)} className="mt-3 w-full rounded-xl px-5 py-2.5 text-sm text-white/65 transition hover:bg-white/5 hover:text-white">Continue browsing</button>
+      </section>
+    </div>}
   </div>;
 }
