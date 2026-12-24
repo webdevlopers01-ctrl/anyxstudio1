@@ -40,8 +40,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: gatewayOrder.error?.description || "Razorpay could not create the payment order." }, { status: 502 });
     }
 
-    const { error: saveError } = await supabase.from("anyx_checkout_orders")
-      .update({ razorpay_order_id: gatewayOrder.id }).eq("id", created.id).eq("customer_id", user.id);
+    const { error: saveError } = await supabase.rpc("attach_anyx_razorpay_order", {
+      target_checkout_order_id: created.id,
+      target_razorpay_order_id: gatewayOrder.id
+    });
     if (saveError) return NextResponse.json({ error: "Payment order was created but could not be linked. Contact ANYX support before retrying." }, { status: 500 });
 
     return NextResponse.json({
