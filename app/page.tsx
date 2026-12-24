@@ -24,7 +24,21 @@ export default async function Home() {
       <nav className="anyx-ref-dock" aria-label="Quick navigation" data-scrollfx-child><Link href="/services">Services</Link><Link href="/portfolio">Display</Link><Link href="/shop">Shop</Link><Link href="/about">About</Link><Link href="/contact" className="dock-cta">Let&apos;s talk <ArrowUpRight size={15}/></Link></nav>
     </section>
 
-    <section className="anyx-logo-travel-section relative h-24 w-full overflow-hidden" aria-label="Logo travel section"><div className="anyx-logo-travel-track h-full w-full" /></section>
+    <section className="anyx-logo-travel-section" aria-label="Animated placeholder circles">
+      <style>{`
+        .anyx-logo-travel-section{height:104px;width:100%;overflow:hidden;position:relative;display:flex;align-items:center;border-top:1px solid rgba(160,140,255,.16);border-bottom:1px solid rgba(160,140,255,.16);background:rgba(255,255,255,.015)}
+        .anyx-logo-travel-track{display:flex;align-items:center;width:max-content;animation:anyx-circle-travel 18s linear infinite;will-change:transform}
+        .anyx-logo-travel-group{display:flex;align-items:center;justify-content:space-around;gap:clamp(38px,7vw,110px);width:100vw;flex-shrink:0;padding:0 5vw;box-sizing:border-box}
+        .anyx-travel-circle{display:block;width:15px;height:15px;flex:0 0 15px;border-radius:50%;background:#a78bfa;box-shadow:0 0 18px rgba(167,139,250,.55)}
+        .anyx-travel-circle:nth-child(2n){width:10px;height:10px;flex-basis:10px;opacity:.75}
+        @keyframes anyx-circle-travel{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+        @media(prefers-reduced-motion:reduce){.anyx-logo-travel-track{animation:none}}
+      `}</style>
+      <div className="anyx-logo-travel-track" aria-hidden="true">
+        <div className="anyx-logo-travel-group">{Array.from({length:9},(_,i)=><i className="anyx-travel-circle" key={i}/>)}</div>
+        <div className="anyx-logo-travel-group">{Array.from({length:9},(_,i)=><i className="anyx-travel-circle" key={i}/>)}</div>
+      </div>
+    </section>
 
     <section className="anyx-showcase" aria-label="Recent ANYX work"><div className="anyx-showcase-head"><span>RECENT WORK</span><h2>Built to stop<br/><em>the scroll.</em></h2><p>GFX, VFX, posters and motion work from the ANYX creative floor.</p></div><div className="anyx-showcase-rows">{rows.map((row,rowIndex)=>{ const displayRow = rowIndex === 1 ? row.slice(0, 5) : row; return <div key={rowIndex} className={`anyx-showcase-row row-${rowIndex}`}><div className="anyx-showcase-track">{[...displayRow,...displayRow].map((_,index)=>{ const imageIndex = rowIndex === 0 ? index % 6 : rowIndex === 1 ? 6 + (index % 5) : null; return <Link href="/portfolio" aria-label="View ANYX portfolio" className={`anyx-showcase-card card-${(index+rowIndex)%6}${imageIndex !== null ? ` work-photo work-photo-${imageIndex + 1}` : ""}`} key={`${rowIndex}-${index}`}><i/></Link>; })}</div></div>; })}</div></section>
 
