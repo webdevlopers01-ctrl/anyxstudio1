@@ -29,13 +29,13 @@ export default function Customer() {
     const role = profile.role;
     if (role !== "customer") { location.href = ["artist", "designer", "vfx_artist"].includes(role) ? "/artist" : "/admin"; return; }
     setName(profile?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Customer");
-    const [ordersResult, wishlistResult, requestsResult, ownedItemsResult] = await Promise.all([
+    const [ordersResult, wishlistResult, requestsResult, ownedItemsResult, checkoutInventoryResult] = await Promise.all([
       supabase.from("orders").select("id,amount,status,created_at,order_items(product_name,quantity)").eq("customer_id", user.id).order("created_at", { ascending: false }),
       supabase.from("wishlists").select("id,product_id,products(name,category,price)").eq("customer_id", user.id).order("created_at", { ascending: false }),
       supabase.from("project_requests").select("id,service,game,status,created_at,requirements,deadline,quoted_price,quote_message,quoted_at,responded_at").eq("customer_id", user.id).order("created_at", { ascending: false }),
       supabase.from("order_items").select("product_id,product_name,orders!inner(customer_id,status)").eq("orders.customer_id", user.id)
     ]);
-    const ownedProductIds = ((ownedItemsResult.data || []) as any[]).filter(item => ["paid", "delivered"].includes(item.orders?.status)).map(item => item.product_id);
+    const ownedProductIds = [...((ownedItemsResult.data || []) as any[]).filter(item => ["paid", "delivered"].includes(item.orders?.status)).map(item => item.product_id), ...((checkoutInventoryResult.data || []) as any[]).map(item => item.product_id)];
     const { data: ownedAssets } = ownedProductIds.length ? await supabase.from("product_items").select("id,name,file_path").in("product_id", [...new Set(ownedProductIds)]) : { data: [] as any[] };
     setOrders((ordersResult.data as unknown as Order[]) || []); setWishlist((wishlistResult.data as unknown as Wishlist[]) || []); setRequests((requestsResult.data as unknown as Request[]) || []); setDownloads((ownedAssets as DownloadAsset[]) || []); setLoading(false);
   };
