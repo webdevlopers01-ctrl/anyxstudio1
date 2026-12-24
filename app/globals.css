@@ -727,3 +727,37 @@ img,video,iframe,svg,canvas{max-width:100%}input,select,textarea{max-width:100%}
 .project-account-note p{margin-top:4px;color:#777181;font-size:.78rem;line-height:1.45}
 .project-account-note .anyx-google-login{flex:none;min-height:42px;padding:10px 14px;border-radius:10px}
 @media(max-width:640px){.project-account-note{align-items:flex-start;flex-direction:column}.project-account-note .anyx-google-login{width:100%;justify-content:center}}
+
+
+/* ANYX shop artwork: preserve the complete uploaded image without cropping. */
+.shop-cover.has-cover-image,
+.anyx-product-detail-visual,
+.anyx-related-image,
+.cart-item-image,
+.manage-product-thumb {
+  background: #f3f5f8 !important;
+}
+.shop-cover.has-cover-image .shop-cover-image,
+.anyx-product-detail-visual > img,
+.anyx-related-image img,
+.cart-item-image img,
+.manage-product-thumb img {
+  object-fit: contain !important;
+  object-position: center center !important;
+  box-sizing: border-box !important;
+}
+.shop-cover.has-cover-image .shop-cover-image {
+  padding: 10px !important;
+}
+.anyx-product-detail-visual > img {
+  padding: clamp(10px, 2vw, 24px) !important;
+}
+.anyx-related-image img {
+  padding: 8px !important;
+}
+.cart-item-image img,
+.manage-product-thumb img {
+  width: 100%;
+  height: 100%;
+  padding: 4px !important;
+}
