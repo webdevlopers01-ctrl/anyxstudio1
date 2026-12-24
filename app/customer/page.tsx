@@ -37,8 +37,8 @@ export default function Customer() {
       supabase.from("anyx_customer_inventory").select("product_id").eq("customer_id", user.id)
     ]);
     const ownedProductIds = [...((ownedItemsResult.data || []) as any[]).filter(item => ["paid", "delivered"].includes(item.orders?.status)).map(item => item.product_id), ...((checkoutInventoryResult.data || []) as any[]).map(item => item.product_id)];
-    const { data: ownedAssets } = ownedProductIds.length ? await supabase.from("product_items").select("id,name,file_path").in("product_id", [...new Set(ownedProductIds)]) : { data: [] as any[] };
-    setOrders((ordersResult.data as unknown as Order[]) || []); setWishlist((wishlistResult.data as unknown as Wishlist[]) || []); setRequests((requestsResult.data as unknown as Request[]) || []); setDownloads((ownedAssets as DownloadAsset[]) || []); setLoading(false);
+    const { data: ownedAssets } = ownedProductIds.length ? await supabase.from("product_items").select("id,name,file_path").in("product_id", [...new Set(ownedProductIds)]) : { data: [] as any[] }; const downloadableAssets = await Promise.all(((ownedAssets || []) as DownloadAsset[]).map(async asset => { if (!asset.file_path) return asset; const { data } = await supabase.storage.from("product-downloads").createSignedUrl(asset.file_path, 300); return { ...asset, file_path: data?.signedUrl || null }; }));
+    setOrders((ordersResult.data as unknown as Order[]) || []); setWishlist((wishlistResult.data as unknown as Wishlist[]) || []); setRequests((requestsResult.data as unknown as Request[]) || []); setDownloads(downloadableAssets); setLoading(false);
   };
   useEffect(() => { load().catch(() => { location.replace("/"); }); }, [supabase]);
   const respondToQuote = async (requestId: string, accept: boolean) => {
