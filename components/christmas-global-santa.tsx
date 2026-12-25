@@ -9,9 +9,9 @@ export function ChristmasGlobalSanta() {
   let hideTimer:number|undefined;
   const show=()=>{setVisible(true);if(hideTimer)window.clearTimeout(hideTimer);hideTimer=window.setTimeout(()=>setVisible(false),14000);};
   const first=window.setTimeout(show,10000);
-  const repeat=window.setInterval(show,90000);
+  const repeat=window.setInterval(show,15000);
   return()=>{window.clearTimeout(first);window.clearInterval(repeat);if(hideTimer)window.clearTimeout(hideTimer);};
  },[]);
  if(!visible)return null;
- return <div className="anyx-christmas-global-santa" aria-hidden="true"><div className="anyx-christmas-global-santa-group"><span className="anyx-global-santa-rider">🎅🏻</span><span className="anyx-global-santa-sleigh">🛷</span><span className="anyx-global-santa-gifts">🎁</span></div></div>;
+ return <div className="anyx-christmas-global-santa" aria-hidden="true"><div className="anyx-christmas-global-santa-group"><span className="anyx-global-santa-reindeer">🦌</span><span className="anyx-global-santa-sleigh">🛷</span><span className="anyx-global-santa-rider">🎅🏻</span><span className="anyx-global-santa-gifts">🎁🎁</span></div></div>;
 }
