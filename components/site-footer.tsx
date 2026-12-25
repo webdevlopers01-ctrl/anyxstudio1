@@ -27,6 +27,12 @@ export function SiteFooter(){
         <span>© {new Date().getFullYear()} ANYX Studio.</span>
         <span>Designed for the next match.</span>
       </div>
+      <div className="container pb-7 text-center">
+        <p className="text-[10px] uppercase tracking-[.22em] text-zinc-500">Designed &amp; Developed by</p>
+        <p className="mt-2 text-sm font-semibold text-zinc-200">Shailendra Singh Rajawat <span className="text-violet-400 px-1">&amp;</span> Aradhya Singh Rathore</p>
+        <p className="mt-1 text-xs text-zinc-500">Web Developers | Website Designers</p>
+        <a href="tel:6350601541" className="mt-2 inline-flex text-xs text-violet-300 hover:text-violet-200 transition">6350601541</a>
+      </div>
     </footer>
   );
 }
