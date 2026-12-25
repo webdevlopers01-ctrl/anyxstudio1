@@ -887,3 +887,47 @@ body.anyx-christmas .anyx-christmas-snowfall{display:block;position:fixed;z-inde
 @media(max-width:380px){
   .anyx-showcase-card{width:84vw!important;height:190px!important;flex-basis:84vw!important}
 }
+
+
+/* Permanent thumbnail fit policy for owner-uploaded Recent Work cards.
+   Keep every card on a consistent 16:9 frame and fill it edge-to-edge.
+   This final rule intentionally overrides older contain/mobile sizing rules. */
+.anyx-showcase-card.has-image{
+  aspect-ratio:16 / 9 !important;
+  height:auto !important;
+  min-height:0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  background:#171326 !important;
+}
+.anyx-showcase-card.has-image > img{
+  position:absolute !important;
+  inset:0 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:none !important;
+  max-height:none !important;
+  margin:0 !important;
+  padding:0 !important;
+  object-fit:cover !important;
+  object-position:center center !important;
+  background:transparent !important;
+  z-index:0 !important;
+}
+@media(max-width:720px){
+  .anyx-showcase-card.has-image{
+    width:min(82vw,340px) !important;
+    flex:0 0 min(82vw,340px) !important;
+    height:auto !important;
+    aspect-ratio:16 / 9 !important;
+  }
+}
+@media(max-width:380px){
+  .anyx-showcase-card.has-image{
+    width:84vw !important;
+    flex-basis:84vw !important;
+    height:auto !important;
+    aspect-ratio:16 / 9 !important;
+  }
+}
