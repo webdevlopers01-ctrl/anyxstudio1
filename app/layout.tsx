@@ -12,9 +12,28 @@ import type { Metadata } from "next";
 import Script from "next/script";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://anyxstudio1.vercel.app"),
-  title: { default: "ANYX Studio — Gaming Creative Studio", template: "%s | ANYX Studio" },
-  description: "Gaming posters, GFX, VFX, stream assets and esports creative by ANYX Studio.",
+  metadataBase: new URL("https://www.anyxstudio.in"),
+  title: {
+    default: "ANYX Studio | Gaming Design, GFX, VFX & Creative Services",
+    template: "%s | ANYX Studio",
+  },
+  description: "ANYX Studio creates gaming posters, esports graphics, GFX, VFX, streaming assets and digital creative products for gamers, creators and brands.",
+  applicationName: "ANYX Studio",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "https://www.anyxstudio.in/",
+    siteName: "ANYX Studio",
+    title: "ANYX Studio | Gaming Design, GFX, VFX & Creative Services",
+    description: "Gaming posters, esports graphics, GFX, VFX, streaming assets and digital creative products by ANYX Studio.",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ANYX Studio | Gaming Design, GFX, VFX & Creative Services",
+    description: "Gaming posters, esports graphics, GFX, VFX and streaming assets by ANYX Studio.",
+  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
   icons: { icon: "/icon.svg" },
 };
 
