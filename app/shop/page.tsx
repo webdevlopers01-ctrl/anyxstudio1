@@ -1,3 +1,12 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  "title": "Digital Creative Asset Shop | GFX, VFX & Gaming Packs | ANYX",
+  "description": "Browse ANYX Studio digital creative products, gaming GFX, VFX assets, overlays, templates and downloadable creative packs.",
+  "alternates": {
+    "canonical": "/shop"
+  }
+};
+
 import { createClient } from "@supabase/supabase-js";
 import { ShopCatalog } from "@/components/shop-catalog";
 
