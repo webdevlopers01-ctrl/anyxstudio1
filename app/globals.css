@@ -820,3 +820,24 @@ body.anyx-christmas .anyx-christmas-snowfall{display:block;position:fixed;z-inde
 @keyframes anyx-global-santa-flight{0%{transform:translate3d(-35vw,0,0) scale(.86);opacity:0}5%{opacity:1}18%{transform:translate3d(8vw,-2vh,0) scale(1)}50%{transform:translate3d(48vw,1vh,0) scale(1.04)}82%{transform:translate3d(92vw,-1vh,0) scale(.98);opacity:1}100%{transform:translate3d(135vw,0,0) scale(.9);opacity:0}}
 .anyx-christmas-hero-effects .anyx-christmas-santa-run{display:none!important}
 @media(max-width:640px){.anyx-christmas-global-santa-group{top:43vh;font-size:58px}}
+
+
+/* Illustrated Santa, sleigh and reindeer — reference-style artwork */
+.anyx-christmas-global-santa-image{
+  position:absolute!important;
+  left:0!important;
+  top:31vh!important;
+  width:clamp(360px,48vw,600px)!important;
+  height:auto!important;
+  max-width:none!important;
+  display:block!important;
+  object-fit:contain!important;
+  filter:drop-shadow(0 7px 12px rgba(0,0,0,.28));
+  animation:anyx-global-santa-flight 14s linear both!important;
+}
+@media(max-width:640px){
+  .anyx-christmas-global-santa-image{
+    top:37vh!important;
+    width:min(92vw,520px)!important;
+  }
+}
