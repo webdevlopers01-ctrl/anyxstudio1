@@ -790,3 +790,14 @@ body.anyx-christmas .anyx-showcase-card{outline:1px solid rgba(231,189,98,.22);o
 @keyframes anyx-santa-cross-hero{0%{transform:translateX(-25vw) translateY(12px) scale(.82);opacity:0}8%{opacity:1}35%{transform:translateX(35vw) translateY(-8px) scale(1)}70%{transform:translateX(82vw) translateY(4px) scale(.94);opacity:1}100%{transform:translateX(125vw) translateY(-10px) scale(.84);opacity:0}}
 @media(max-width:640px){.anyx-christmas-wish{top:72px;padding:7px 11px;gap:7px;letter-spacing:.13em;font-size:8px}.anyx-christmas-tree{font-size:24px!important}.anyx-christmas-santa-run{top:62%;font-size:29px}}
 @media(prefers-reduced-motion:reduce){.anyx-christmas-wish,.anyx-christmas-tree{animation:none}.anyx-christmas-santa-run{animation:none;display:none}}
+
+
+/* High-visibility star-shaped snowfall for the one-day Christmas theme. */
+body.anyx-christmas:after{opacity:0!important;animation:none!important}
+.anyx-christmas-snowfall{display:none}
+body.anyx-christmas .anyx-christmas-snowfall{display:block;position:fixed;z-index:9995;inset:0;overflow:hidden;pointer-events:none}
+.anyx-christmas-snowfall>span{position:absolute;top:-8vh;display:block;color:#fff;text-shadow:0 0 5px rgba(255,255,255,.95),0 0 13px rgba(165,214,255,.9),0 0 22px rgba(255,255,255,.55);line-height:1;opacity:.96;will-change:transform;animation-name:anyx-star-snowfall;animation-timing-function:linear;animation-iteration-count:infinite}
+.anyx-christmas-snowfall>span:nth-child(3n){color:#eaf7ff;text-shadow:0 0 7px #fff,0 0 17px rgba(151,211,255,.95)}
+.anyx-christmas-snowfall>span:nth-child(4n){opacity:.78}
+@keyframes anyx-star-snowfall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}8%{opacity:.96}50%{transform:translate3d(var(--snow-drift),52vh,0) rotate(180deg)}92%{opacity:.9}100%{transform:translate3d(calc(var(--snow-drift) * -0.45),112vh,0) rotate(360deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.anyx-christmas-snowfall>span{animation:none;top:12vh;opacity:.85}.anyx-christmas-snowfall>span:nth-child(2n){top:38vh}.anyx-christmas-snowfall>span:nth-child(3n){top:68vh}}
