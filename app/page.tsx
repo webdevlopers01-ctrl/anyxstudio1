@@ -9,7 +9,7 @@ export default async function Home() {
   const supabase = await createClient();
   const { data: homeMedia } = await supabase.from("home_media_slots").select("section_key,slot_number,image_url").order("slot_number", { ascending: true });
   const cardMedia = Array.from({ length: 18 }, (_, index) => homeMedia?.find(item => item.section_key === "card" && item.slot_number === index + 1)?.image_url || null);
-  const logoMedia = Array.from({ length: 8 }, (_, index) => homeMedia?.find(item => item.section_key === "logo" && item.slot_number === index + 1)?.image_url || null);
+  const logoMedia = Array.from({ length: 12 }, (_, index) => homeMedia?.find(item => item.section_key === "logo" && item.slot_number === index + 1)?.image_url || null);
   const rows = [cardMedia.slice(0, 6), cardMedia.slice(6, 12), cardMedia.slice(12, 18)];
   return <main className="anyx-reference-home">
     <section className="anyx-ref-hero" data-scrollfx="hero">
@@ -27,20 +27,20 @@ export default async function Home() {
 
     <section className="anyx-logo-travel-section" aria-label="Studio logos">
       <style>{`
-        .anyx-logo-travel-section{height:124px;width:100%;overflow:hidden;position:relative;display:flex;align-items:center;border-top:1px solid rgba(160,140,255,.16);border-bottom:1px solid rgba(160,140,255,.16);background:rgba(255,255,255,.015)}
+        .anyx-logo-travel-section{height:132px;width:100%;overflow:hidden;position:relative;display:flex;align-items:center;border-top:1px solid rgba(160,140,255,.16);border-bottom:1px solid rgba(160,140,255,.16);background:rgba(255,255,255,.015)}
         .anyx-logo-travel-track{display:flex;align-items:center;width:max-content;animation:anyx-circle-travel 18s linear infinite;will-change:transform}
-        .anyx-logo-travel-group{display:flex;align-items:center;justify-content:space-evenly;gap:18px;width:100vw;flex-shrink:0;padding:0 24px;box-sizing:border-box}
-        .anyx-travel-logo{display:block;width:clamp(76px,9vw,124px);height:clamp(76px,9vw,124px);flex:0 0 clamp(76px,9vw,124px);object-fit:cover;object-position:center;border-radius:50%;overflow:hidden;border:1px solid rgba(190,170,255,.34);background:rgba(255,255,255,.06);box-shadow:0 5px 22px rgba(0,0,0,.2)}
+        .anyx-logo-travel-group{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100vw;flex-shrink:0;padding:0 20px;box-sizing:border-box}
+        .anyx-travel-logo,.anyx-travel-empty{display:flex;align-items:center;justify-content:center;width:clamp(68px,7vw,104px);height:clamp(68px,7vw,104px);flex:0 0 clamp(68px,7vw,104px);object-fit:cover;object-position:center;border-radius:50%;overflow:hidden;border:1px solid rgba(190,170,255,.42);background:rgba(255,255,255,.06);box-shadow:0 5px 22px rgba(0,0,0,.2)}
         @keyframes anyx-circle-travel{from{transform:translateX(-50%)}to{transform:translateX(0)}}
         @media(max-width:640px){
-          .anyx-logo-travel-section{height:112px}
-          .anyx-logo-travel-group{gap:8px;padding:0 12px;justify-content:space-between}
-          .anyx-travel-logo{width:min(20vw,84px);height:min(20vw,84px);flex-basis:min(20vw,84px)}
+          .anyx-logo-travel-section{height:104px}
+          .anyx-logo-travel-group{gap:6px;padding:0 2vw;justify-content:space-between}
+          .anyx-travel-logo,.anyx-travel-empty{width:21vw;height:21vw;flex-basis:21vw;max-width:78px;max-height:78px}
         }
         @media(prefers-reduced-motion:reduce){.anyx-logo-travel-track{animation:none}}
       `}</style>
       <div className="anyx-logo-travel-track" aria-hidden="true">
-        {[0,1].map(copy=><div className="anyx-logo-travel-group" key={copy}>{logoMedia.map((src,index)=>src?<img className="anyx-travel-logo" src={src} alt="" key={index}/>:null)}</div>)}
+        {[0,1].map(copy=><div className="anyx-logo-travel-group" key={copy}>{logoMedia.map((src,index)=>src?<img className="anyx-travel-logo" src={src} alt="" key={index}/>:<span className="anyx-travel-empty" key={index}/>) }</div>)}
       </div>
     </section>
 
