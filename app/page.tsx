@@ -9,7 +9,7 @@ export default async function Home() {
   const supabase = await createClient();
   const { data: homeMedia } = await supabase.from("home_media_slots").select("section_key,slot_number,image_url").order("slot_number", { ascending: true });
   const cardMedia = Array.from({ length: 18 }, (_, index) => homeMedia?.find(item => item.section_key === "card" && item.slot_number === index + 1)?.image_url || null);
-  const logoMedia = Array.from({ length: 12 }, (_, index) => homeMedia?.find(item => item.section_key === "logo" && item.slot_number === index + 1)?.image_url || null);
+  const logoMedia = Array.from({ length: 25 }, (_, index) => homeMedia?.find(item => item.section_key === "logo" && item.slot_number === index + 1)?.image_url || null);
   const rows = [cardMedia.slice(0, 6), cardMedia.slice(6, 12), cardMedia.slice(12, 18)];
   return <main className="anyx-reference-home">
     <section className="anyx-ref-hero" data-scrollfx="hero">
