@@ -6,6 +6,7 @@ import { RouteMeta } from "@/components/route-meta";
 import { CustomerQuickControls } from "@/components/customer-home-actions";
 import { AuthRoleProvider } from "@/components/auth-role-provider";
 import { PanelShortcut } from "@/components/panel-shortcut";
+import { ChristmasTheme } from "@/components/christmas-theme";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -16,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body><AuthRoleProvider><RouteMeta/><div className="global-bg" aria-hidden="true"><div className="global-bg-overlay"/><div className="global-bg-wind"/><div className="global-bg-wind-two"/></div><RoamingRocket/><SiteHeader/>{children}<SiteFooter/><CustomerQuickControls/><PanelShortcut/></AuthRoleProvider></body></html>;
+  return <html lang="en"><body><ChristmasTheme/><AuthRoleProvider><RouteMeta/><div className="global-bg" aria-hidden="true"><div className="global-bg-overlay"/><div className="global-bg-wind"/><div className="global-bg-wind-two"/></div><RoamingRocket/><SiteHeader/>{children}<SiteFooter/><CustomerQuickControls/><PanelShortcut/></AuthRoleProvider></body></html>;
 }
