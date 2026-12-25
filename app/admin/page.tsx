@@ -114,7 +114,7 @@ export default function Admin() {
     }
     setRequestBusyId(request.id); setRequestError(""); setRequestMessage("");
     const { error } = await supabase.rpc("owner_quote_project_request", {
-      target_request_id: request.id, quote_amount: amount, quote_message: draft?.note?.trim() || null
+      target_request_id: request.id, quote_amount: amount, p_quote_message: draft?.note?.trim() || null
     });
     if (error) setRequestError(error.message || "Quotation could not be sent.");
     else { setRequestMessage("Price sent to the customer. They can accept or decline it from their workspace."); await loadRequests(); }
