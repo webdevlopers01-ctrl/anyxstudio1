@@ -801,3 +801,11 @@ body.anyx-christmas .anyx-christmas-snowfall{display:block;position:fixed;z-inde
 .anyx-christmas-snowfall>span:nth-child(4n){opacity:.78}
 @keyframes anyx-star-snowfall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}8%{opacity:.96}50%{transform:translate3d(var(--snow-drift),52vh,0) rotate(180deg)}92%{opacity:.9}100%{transform:translate3d(calc(var(--snow-drift) * -0.45),112vh,0) rotate(360deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.anyx-christmas-snowfall>span{animation:none;top:12vh;opacity:.85}.anyx-christmas-snowfall>span:nth-child(2n){top:38vh}.anyx-christmas-snowfall>span:nth-child(3n){top:68vh}}
+
+/* Santa visibility fix: stronger layering and recurring sleigh pass. */
+.anyx-christmas-hero-effects{z-index:30!important;overflow:visible!important}
+.anyx-christmas-santa-run{z-index:100!important;top:54%!important;font-size:clamp(42px,5.5vw,66px)!important;filter:drop-shadow(0 7px 12px rgba(0,0,0,.72)) drop-shadow(0 0 10px rgba(255,255,255,.45))!important}
+.anyx-christmas-santa-run .anyx-santa-rider{display:inline-block;transform:translateY(-9px) rotate(-7deg);margin-right:-7px}
+.anyx-christmas-sleigh{display:inline-block;transform:scale(1.18)}
+@media(max-width:640px){.anyx-christmas-santa-run{top:58%!important;font-size:42px!important}}
+@media(prefers-reduced-motion:reduce){.anyx-christmas-santa-run{animation:anyx-santa-cross-hero 14s linear both!important}}
