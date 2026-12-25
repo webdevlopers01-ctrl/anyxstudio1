@@ -809,3 +809,14 @@ body.anyx-christmas .anyx-christmas-snowfall{display:block;position:fixed;z-inde
 .anyx-christmas-sleigh{display:inline-block;transform:scale(1.18)}
 @media(max-width:640px){.anyx-christmas-santa-run{top:58%!important;font-size:42px!important}}
 @media(prefers-reduced-motion:reduce){.anyx-christmas-santa-run{animation:anyx-santa-cross-hero 14s linear both!important}}
+
+
+/* Global Santa: fixed to the viewport on every page, always above site UI, never intercepts clicks. */
+.anyx-christmas-global-santa{position:fixed!important;inset:0!important;z-index:2147483000!important;overflow:hidden!important;pointer-events:none!important;isolation:isolate}
+.anyx-christmas-global-santa-group{position:absolute;left:0;top:39vh;display:flex;align-items:center;gap:0;white-space:nowrap;font-size:clamp(54px,7vw,88px);line-height:1;filter:drop-shadow(0 8px 13px rgba(0,0,0,.82)) drop-shadow(0 0 12px rgba(255,255,255,.72));animation:anyx-global-santa-flight 14s linear both}
+.anyx-global-santa-rider{position:relative;z-index:2;display:inline-block;margin-right:-10px;transform:translateY(-13px) rotate(-8deg)}
+.anyx-global-santa-sleigh{display:inline-block;transform:scale(1.22)}
+.anyx-global-santa-gifts{display:inline-block;margin-left:-8px;font-size:.72em;transform:translateY(-15px)}
+@keyframes anyx-global-santa-flight{0%{transform:translate3d(-35vw,0,0) scale(.86);opacity:0}5%{opacity:1}18%{transform:translate3d(8vw,-2vh,0) scale(1)}50%{transform:translate3d(48vw,1vh,0) scale(1.04)}82%{transform:translate3d(92vw,-1vh,0) scale(.98);opacity:1}100%{transform:translate3d(135vw,0,0) scale(.9);opacity:0}}
+.anyx-christmas-hero-effects .anyx-christmas-santa-run{display:none!important}
+@media(max-width:640px){.anyx-christmas-global-santa-group{top:43vh;font-size:58px}}
