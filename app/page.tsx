@@ -11,6 +11,7 @@ export default async function Home() {
   const { data: homeMedia } = await supabase.from("home_media_slots").select("section_key,slot_number,image_url").order("slot_number", { ascending: true });
   const cardMedia = Array.from({ length: 18 }, (_, index) => homeMedia?.find(item => item.section_key === "card" && item.slot_number === index + 1)?.image_url || null);
   const logoMedia = Array.from({ length: 25 }, (_, index) => homeMedia?.find(item => item.section_key === "logo" && item.slot_number === index + 1)?.image_url || null);
+  const visibleLogos = logoMedia.filter((src): src is string => Boolean(src));
   const rows = [cardMedia.slice(0, 6), cardMedia.slice(6, 12), cardMedia.slice(12, 18)];
   return <main className="anyx-reference-home">
     <section className="anyx-ref-hero" data-scrollfx="hero">
@@ -34,21 +35,21 @@ export default async function Home() {
         .anyx-client-heading h2{margin:0;color:#172554;font-size:clamp(17px,2vw,23px);font-weight:900;letter-spacing:.13em;line-height:1.25;text-shadow:0 1px 0 rgba(255,255,255,.8)}
         .anyx-client-heading p{margin:7px 0 0;color:#475569;font-size:clamp(10px,1vw,12px);font-weight:600;letter-spacing:.025em;line-height:1.5;text-shadow:0 1px 0 rgba(255,255,255,.75)}
         .anyx-logo-travel-track{display:flex;align-items:center;width:max-content;animation:anyx-circle-travel 18s linear infinite;will-change:transform}
-        .anyx-logo-travel-group{display:flex;align-items:center;justify-content:flex-start;gap:16px;width:max-content;min-width:100vw;flex-shrink:0;padding:0 20px;box-sizing:border-box}
+        .anyx-logo-travel-group{display:flex;align-items:center;justify-content:flex-start;gap:16px;width:max-content;min-width:0;flex:0 0 auto;padding:0 20px;box-sizing:border-box}
         .anyx-travel-logo,.anyx-travel-empty{display:flex;align-items:center;justify-content:center;width:clamp(64px,5.4vw,84px);height:clamp(64px,5.4vw,84px);flex:0 0 clamp(64px,5.4vw,84px);object-fit:cover;object-position:center;border-radius:50%;overflow:hidden;border:1px solid rgba(190,170,255,.42);background:rgba(255,255,255,.06);box-shadow:0 5px 22px rgba(0,0,0,.2)}
-        @keyframes anyx-circle-travel{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+        @keyframes anyx-circle-travel{from{transform:translateX(0)}to{transform:translateX(-25%)}}
         @media(max-width:640px){
           .anyx-logo-travel-section{min-height:166px;padding:14px 0 10px;gap:10px}
           .anyx-client-heading h2{font-size:16px;letter-spacing:.09em}
           .anyx-client-heading p{font-size:10px;margin-top:5px}
-          .anyx-logo-travel-group{gap:6px;padding:0 2vw;justify-content:flex-start}
+          .anyx-logo-travel-group{gap:6px;padding:0 2vw;justify-content:flex-start;min-width:0;width:max-content}
           .anyx-travel-logo,.anyx-travel-empty{width:21vw;height:21vw;flex-basis:21vw;max-width:78px;max-height:78px}
         }
         @media(prefers-reduced-motion:reduce){.anyx-logo-travel-track{animation:none}}
       `}</style>
       <div className="anyx-client-heading"><h2>CLIENTS WE&apos;VE WORKED WITH</h2><p>A look at the brands and creators we&apos;ve had the pleasure of working with.</p></div>
       <div className="anyx-logo-travel-track" aria-hidden="true">
-        {[0,1].map(copy=><div className="anyx-logo-travel-group" key={copy}>{logoMedia.map((src,index)=>src?<img className="anyx-travel-logo" src={src} alt="" key={index}/>:<span className="anyx-travel-empty" key={index}/>) }</div>)}
+        {visibleLogos.length > 0 && [0,1,2,3].map(copy=><div className="anyx-logo-travel-group" key={copy}>{visibleLogos.map((src,index)=><img className="anyx-travel-logo" src={src} alt="" key={`${copy}-${index}`} loading="eager" decoding="async"/>)}</div>)}
       </div>
     </section>
 
