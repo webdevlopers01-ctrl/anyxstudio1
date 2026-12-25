@@ -1,3 +1,12 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  "title": "ANYX Studio | Gaming, Creative Design, GFX & VFX Studio",
+  "description": "ANYX Studio creates gaming graphics, esports posters, GFX, VFX, motion design, streaming assets, branding and digital creative solutions for creators, teams and brands.",
+  "alternates": {
+    "canonical": "/"
+  }
+};
+
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight, Sparkles } from "lucide-react";
 import { games } from "@/lib/data";
