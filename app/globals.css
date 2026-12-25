@@ -867,3 +867,10 @@ body.anyx-christmas .anyx-christmas-snowfall{display:block;position:fixed;z-inde
   background:#fff!important;color:#475569!important;box-shadow:none!important;
 }
 .anyx-purchase-success-dialog .anyx-purchase-success-continue:hover{background:#f8fafc!important;color:#111827!important}
+
+
+/* Owner-uploaded homepage card artwork: render as a real image layer above card gradients. */
+.anyx-showcase-card.has-image{background:#171326!important;padding:0!important}
+.anyx-showcase-card.has-image::before,.anyx-showcase-card.has-image::after{display:none!important}
+.anyx-showcase-card.has-image>img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;z-index:0}
+.anyx-showcase-card.has-image>i{display:none!important}
