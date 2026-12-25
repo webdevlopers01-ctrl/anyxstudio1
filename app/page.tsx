@@ -29,12 +29,12 @@ export default async function Home() {
       <style>{`
         .anyx-logo-travel-section{height:132px;width:100%;overflow:hidden;position:relative;display:flex;align-items:center;border-top:1px solid rgba(160,140,255,.16);border-bottom:1px solid rgba(160,140,255,.16);background:rgba(255,255,255,.015)}
         .anyx-logo-travel-track{display:flex;align-items:center;width:max-content;animation:anyx-circle-travel 18s linear infinite;will-change:transform}
-        .anyx-logo-travel-group{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100vw;flex-shrink:0;padding:0 20px;box-sizing:border-box}
-        .anyx-travel-logo,.anyx-travel-empty{display:flex;align-items:center;justify-content:center;width:clamp(68px,7vw,104px);height:clamp(68px,7vw,104px);flex:0 0 clamp(68px,7vw,104px);object-fit:cover;object-position:center;border-radius:50%;overflow:hidden;border:1px solid rgba(190,170,255,.42);background:rgba(255,255,255,.06);box-shadow:0 5px 22px rgba(0,0,0,.2)}
+        .anyx-logo-travel-group{display:flex;align-items:center;justify-content:flex-start;gap:16px;width:max-content;min-width:100vw;flex-shrink:0;padding:0 20px;box-sizing:border-box}
+        .anyx-travel-logo,.anyx-travel-empty{display:flex;align-items:center;justify-content:center;width:clamp(64px,5.4vw,84px);height:clamp(64px,5.4vw,84px);flex:0 0 clamp(64px,5.4vw,84px);object-fit:cover;object-position:center;border-radius:50%;overflow:hidden;border:1px solid rgba(190,170,255,.42);background:rgba(255,255,255,.06);box-shadow:0 5px 22px rgba(0,0,0,.2)}
         @keyframes anyx-circle-travel{from{transform:translateX(-50%)}to{transform:translateX(0)}}
         @media(max-width:640px){
           .anyx-logo-travel-section{height:104px}
-          .anyx-logo-travel-group{gap:6px;padding:0 2vw;justify-content:space-between}
+          .anyx-logo-travel-group{gap:6px;padding:0 2vw;justify-content:flex-start}
           .anyx-travel-logo,.anyx-travel-empty{width:21vw;height:21vw;flex-basis:21vw;max-width:78px;max-height:78px}
         }
         @media(prefers-reduced-motion:reduce){.anyx-logo-travel-track{animation:none}}
