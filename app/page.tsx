@@ -29,18 +29,24 @@ export default async function Home() {
 
     <section className="anyx-logo-travel-section" aria-label="Studio logos">
       <style>{`
-        .anyx-logo-travel-section{height:132px;width:100%;overflow:hidden;position:relative;display:flex;align-items:center;border-top:1px solid rgba(160,140,255,.16);border-bottom:1px solid rgba(160,140,255,.16);background:rgba(255,255,255,.015)}
+        .anyx-logo-travel-section{min-height:202px;width:100%;overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px 0 14px;box-sizing:border-box;border-top:1px solid rgba(160,140,255,.16);border-bottom:1px solid rgba(160,140,255,.16);background:rgba(255,255,255,.015)}
+        .anyx-client-heading{text-align:center;position:relative;z-index:1;padding:0 16px}
+        .anyx-client-heading h2{margin:0;color:#fff;font-size:clamp(17px,2vw,23px);font-weight:800;letter-spacing:.13em;line-height:1.2}
+        .anyx-client-heading p{margin:6px 0 0;color:rgba(226,219,255,.68);font-size:clamp(10px,1vw,12px);letter-spacing:.025em;line-height:1.45}
         .anyx-logo-travel-track{display:flex;align-items:center;width:max-content;animation:anyx-circle-travel 18s linear infinite;will-change:transform}
         .anyx-logo-travel-group{display:flex;align-items:center;justify-content:flex-start;gap:16px;width:max-content;min-width:100vw;flex-shrink:0;padding:0 20px;box-sizing:border-box}
         .anyx-travel-logo,.anyx-travel-empty{display:flex;align-items:center;justify-content:center;width:clamp(64px,5.4vw,84px);height:clamp(64px,5.4vw,84px);flex:0 0 clamp(64px,5.4vw,84px);object-fit:cover;object-position:center;border-radius:50%;overflow:hidden;border:1px solid rgba(190,170,255,.42);background:rgba(255,255,255,.06);box-shadow:0 5px 22px rgba(0,0,0,.2)}
         @keyframes anyx-circle-travel{from{transform:translateX(-50%)}to{transform:translateX(0)}}
         @media(max-width:640px){
-          .anyx-logo-travel-section{height:104px}
+          .anyx-logo-travel-section{min-height:166px;padding:14px 0 10px;gap:10px}
+          .anyx-client-heading h2{font-size:16px;letter-spacing:.09em}
+          .anyx-client-heading p{font-size:10px;margin-top:5px}
           .anyx-logo-travel-group{gap:6px;padding:0 2vw;justify-content:flex-start}
           .anyx-travel-logo,.anyx-travel-empty{width:21vw;height:21vw;flex-basis:21vw;max-width:78px;max-height:78px}
         }
         @media(prefers-reduced-motion:reduce){.anyx-logo-travel-track{animation:none}}
       `}</style>
+      <div className="anyx-client-heading"><h2>CLIENTS WE&apos;VE WORKED WITH</h2><p>A look at the brands and creators we&apos;ve had the pleasure of working with.</p></div>
       <div className="anyx-logo-travel-track" aria-hidden="true">
         {[0,1].map(copy=><div className="anyx-logo-travel-group" key={copy}>{logoMedia.map((src,index)=>src?<img className="anyx-travel-logo" src={src} alt="" key={index}/>:<span className="anyx-travel-empty" key={index}/>) }</div>)}
       </div>
