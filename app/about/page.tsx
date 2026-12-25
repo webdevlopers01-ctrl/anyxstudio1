@@ -1,3 +1,12 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  "title": "About ANYX Studio | Gaming & Creative Design Team",
+  "description": "Meet ANYX Studio, a creative team producing gaming visuals, esports branding, graphic design, GFX, VFX, motion and digital content.",
+  "alternates": {
+    "canonical": "/about"
+  }
+};
+
 import Link from "next/link";
 import { ArrowUpRight, BriefcaseBusiness, ShieldCheck, Sparkles } from "lucide-react";
 
