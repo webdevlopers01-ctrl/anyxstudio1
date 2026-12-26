@@ -894,3 +894,29 @@ html.anyx-scroll-reveal-enabled .anyx-scroll-reveal.is-visible{
   0%{opacity:0;transform:translate3d(0,34px,0);filter:blur(4px)}
   100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
 }
+
+
+/* Mobile hero availability pill: anchor to the viewport center and keep the
+   complete label inside narrow screens instead of inheriting right-offset math. */
+@media(max-width:760px){
+  .anyx-reference-home .anyx-ref-hero .anyx-ref-availability{
+    position:absolute!important;
+    top:calc(16px + env(safe-area-inset-top, 0px))!important;
+    left:50%!important;
+    right:auto!important;
+    transform:translateX(-50%)!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:7px!important;
+    width:max-content!important;
+    max-width:calc(100% - 32px)!important;
+    box-sizing:border-box!important;
+    padding:9px 12px!important;
+    white-space:normal!important;
+    text-align:center!important;
+    line-height:1.35!important;
+    font-size:clamp(9px,2.6vw,11px)!important;
+    z-index:5!important;
+  }
+}
