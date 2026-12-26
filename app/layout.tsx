@@ -33,7 +33,15 @@ export const metadata: Metadata = {
     description: "Gaming posters, esports graphics, GFX, VFX and streaming assets by ANYX Studio.",
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
-  icons: { icon: [{ url: "/icon.png?v=20261226-original", type: "image/png", sizes: "128x123" }] },
+  manifest: "/manifest.webmanifest?v=20261226-purple",
+  icons: {
+    icon: [
+      { url: "/icon.png?v=20261226-purple", type: "image/png", sizes: "32x32" },
+      { url: "/icon.png?v=20261226-purple", type: "image/png", sizes: "64x64" },
+    ],
+    shortcut: ["/icon.png?v=20261226-purple"],
+    apple: [{ url: "/apple-icon.png?v=20261226-purple", type: "image/png", sizes: "32x32" }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
