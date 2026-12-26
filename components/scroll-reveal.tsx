@@ -25,7 +25,7 @@ export function ScrollReveal() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion || typeof IntersectionObserver === "undefined") return;
 
-    const pending = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
+    const pending = new Map<HTMLElement, number>();
     let observer: IntersectionObserver;
 
     const show = (el: HTMLElement) => {
