@@ -25,7 +25,9 @@ export function ScrollReveal() {
 
     const attach = (root: ParentNode) => {
       const elements = root.querySelectorAll(REVEAL_SELECTOR);
-      elements.forEach((element) => {
+      const candidates = Array.from(elements);
+      if (root instanceof HTMLElement && root.matches(REVEAL_SELECTOR)) candidates.unshift(root);
+      candidates.forEach((element) => {
         if (!(element instanceof HTMLElement) || element.dataset.scrollRevealAttached) return;
         element.dataset.scrollRevealAttached = "true";
         element.classList.add("anyx-scroll-reveal");
@@ -43,7 +45,7 @@ export function ScrollReveal() {
         entry.target.classList.add("is-visible");
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -7% 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px 0px 0px" });
 
     attach(document);
     document.documentElement.classList.add("anyx-scroll-reveal-enabled");
