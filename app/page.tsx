@@ -12,7 +12,6 @@ import { ArrowUpRight, ArrowRight, Sparkles } from "lucide-react";
 import { games } from "@/lib/data";
 import { CustomerHomeActions } from "@/components/customer-home-actions";
 import { HomeMascot } from "@/components/home-mascot";
-import { ChristmasHeroEffects } from "@/components/christmas-hero-effects";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function Home() {
@@ -25,7 +24,6 @@ export default async function Home() {
   return <main className="anyx-reference-home">
     <section className="anyx-ref-hero" data-scrollfx="hero">
       <div className="anyx-ref-haze haze-one"/><div className="anyx-ref-haze haze-two"/><div className="anyx-ref-haze haze-three"/>
-      <ChristmasHeroEffects />
       <div className="anyx-ref-availability" data-scrollfx-child><i/> Available for new drops <span>•</span> GFX · VFX · Motion</div>
       <div className="anyx-ref-hero-copy" data-scrollfx-child>
         <span className="anyx-ref-kicker"><Sparkles size={13}/> Built for the next match</span>
