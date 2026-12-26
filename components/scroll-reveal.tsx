@@ -59,7 +59,7 @@ export function ScrollReveal() {
       entries.forEach((entry) => {
         if (entry.isIntersecting && entry.target instanceof HTMLElement) reveal(entry.target);
       });
-    }, { threshold: 0, rootMargin: "0px 0px 65% 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px -12% 0px" });
 
     document.documentElement.classList.add("anyx-scroll-reveal-enabled");
     attach(document);
