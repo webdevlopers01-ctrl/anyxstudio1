@@ -51,7 +51,7 @@ export function ScrollReveal() {
 
         observer.observe(element);
         // Fail open: never leave page content hidden if an observer callback is missed.
-        pendingFallbacks.set(element, setTimeout(() => reveal(element), 5000));
+        pendingFallbacks.set(element, setTimeout(() => reveal(element), 1800));
       });
     };
 
@@ -59,7 +59,7 @@ export function ScrollReveal() {
       entries.forEach((entry) => {
         if (entry.isIntersecting && entry.target instanceof HTMLElement) reveal(entry.target);
       });
-    }, { threshold: 0, rootMargin: "0px 0px 120px 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px 65% 0px" });
 
     document.documentElement.classList.add("anyx-scroll-reveal-enabled");
     attach(document);
