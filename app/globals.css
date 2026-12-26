@@ -863,7 +863,7 @@ img,video,iframe,svg,canvas{max-width:100%}input,select,textarea{max-width:100%}
 
 /* Startup background must be painted before client hydration to prevent a white flash. */
 html,body{background-color:#070312!important}
-.anyx-intro-splash{position:fixed!important;inset:0!important;z-index:2147483000!important;display:grid!important;place-items:center!important;background:#070312!important;opacity:1;visibility:visible;pointer-events:none!important}
+.anyx-intro-splash{position:fixed!important;inset:0!important;z-index:2147483000!important;display:grid!important;place-items:center!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1;visibility:visible;pointer-events:none!important}
 .anyx-intro-splash .anyx-intro-mark{will-change:opacity,transform,filter}
 @media(prefers-reduced-motion:reduce){.anyx-intro-splash{display:none!important}}
 @keyframes anyx-reveal-in{
