@@ -3,14 +3,10 @@
 import { useEffect, useState } from "react";
 
 export function IntroSplash() {
-  const [visible, setVisible] = useState(false);
+  // Render the intro in the initial HTML so the homepage is never shown first.
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem("anyx-intro-seen") === "1") return;
-      sessionStorage.setItem("anyx-intro-seen", "1");
-    } catch {}
-    setVisible(true);
     const timer = window.setTimeout(() => setVisible(false), 2600);
     return () => window.clearTimeout(timer);
   }, []);
