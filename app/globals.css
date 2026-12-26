@@ -920,3 +920,53 @@ html.anyx-scroll-reveal-enabled .anyx-scroll-reveal.is-visible{
     z-index:5!important;
   }
 }
+
+
+/* Mobile readability spacing pass: loosen tightly packed display copy and
+   reserve a clear area above the fixed bottom navigation. */
+@media (max-width: 720px) {
+  .anyx-service-end {
+    padding: 76px 20px 92px !important;
+  }
+  .anyx-service-end h2 {
+    max-width: 100%;
+    margin: 24px auto 0 !important;
+    font-size: clamp(2.65rem, 11.2vw, 4.6rem) !important;
+    line-height: .94 !important;
+    letter-spacing: -.065em !important;
+    overflow-wrap: normal;
+    text-wrap: balance;
+  }
+  .anyx-service-end h2 em {
+    display: inline-block;
+    margin-top: 3px;
+  }
+  .anyx-service-end > a {
+    margin-top: 38px !important;
+    line-height: 1.35;
+  }
+  footer .container:first-child {
+    row-gap: 30px !important;
+    padding-top: 42px !important;
+    padding-bottom: 38px !important;
+  }
+  footer .container:first-child > div {
+    min-width: 0;
+  }
+  footer .container:first-child p {
+    line-height: 1.8 !important;
+    margin-top: 16px !important;
+  }
+  footer .container:nth-child(2) {
+    row-gap: 10px !important;
+    padding-top: 20px !important;
+    padding-bottom: 20px !important;
+  }
+  footer .container:last-child {
+    padding-top: 20px !important;
+    padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .anyx-bottom-dock {
+    bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
