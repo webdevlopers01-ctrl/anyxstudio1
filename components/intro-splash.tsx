@@ -43,7 +43,7 @@ export function IntroSplash() {
         </svg>
       </div>
       <style jsx>{`
-        .anyx-intro-splash{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:rgba(7,3,18,.97);backdrop-filter:blur(8px);animation:intro-bg-out .65s ease 1.95s forwards;pointer-events:none}
+        .anyx-intro-splash{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;animation:intro-bg-out .65s ease 1.95s forwards;pointer-events:none}
         .anyx-intro-mark{width:min(64vw,390px);max-height:72vh;filter:drop-shadow(0 0 26px rgba(139,92,246,.42));animation:intro-mark-out .7s cubic-bezier(.7,0,.2,1) 1.85s forwards}
         .anyx-intro-mark svg{display:block;width:100%;height:auto;overflow:visible}
         .anyx-intro-symbol{transform-origin:center;animation:intro-cutout 1.35s cubic-bezier(.18,.75,.2,1) both}
