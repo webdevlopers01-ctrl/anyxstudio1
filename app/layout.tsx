@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     description: "Gaming posters, esports graphics, GFX, VFX and streaming assets by ANYX Studio.",
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
-  icons: { icon: "/icon.png" },
+  icons: { icon: [{ url: "/icon.png?v=20261226-original", type: "image/png", sizes: "128x123" }] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
