@@ -3,85 +3,73 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
+// Scroll reveals are intentionally limited to the homepage. Other routes use
+// normal document flow and must never be hidden by a global animation observer.
 const REVEAL_SELECTOR = [
-  "main > section:not(.anyx-ref-hero)",
-  "main > article",
-  "main > div > section",
-  "main [data-scrollfx]",
-  "main [data-scrollfx-child]",
-  "main section article",
-  "main .anyx-showcase-head",
-  "main .anyx-client-heading",
-  "main .anyx-showcase-row",
-  "main .anyx-showcase-card",
-  "main .anyx-team-card",
-  "main .anyx-ref-games > *",
+  "main.anyx-reference-home > section:not(.anyx-ref-hero)",
+  "main.anyx-reference-home [data-scrollfx]",
+  "main.anyx-reference-home [data-scrollfx-child]",
 ].join(",");
 
 export function ScrollReveal() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
+    if (pathname !== "/" || typeof IntersectionObserver === "undefined") return;
 
-    let observer: IntersectionObserver;
-    const fallbackTimers = new Map<HTMLElement, number>();
+    const elements = Array.from(document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR));
+    if (!elements.length) return;
+
+    let observer: IntersectionObserver | null = null;
+    const timers = new Map<HTMLElement, number>();
 
     const reveal = (element: HTMLElement) => {
       if (element.dataset.anyxRevealDone === "1") return;
       element.dataset.anyxRevealDone = "1";
       element.style.opacity = "1";
-      element.style.transform = "translate3d(0, 0, 0)";
-      element.style.filter = "blur(0)";
+      element.style.transform = "translate3d(0,0,0)";
+      element.style.filter = "none";
       element.style.willChange = "auto";
-      observer.unobserve(element);
-      const timer = fallbackTimers.get(element);
+      observer?.unobserve(element);
+      const timer = timers.get(element);
       if (timer !== undefined) window.clearTimeout(timer);
-      fallbackTimers.delete(element);
-    };
-
-    const attach = (root: ParentNode) => {
-      const matches = Array.from(root.querySelectorAll(REVEAL_SELECTOR));
-      if (root instanceof HTMLElement && root.matches(REVEAL_SELECTOR)) matches.unshift(root);
-
-      matches.forEach((node) => {
-        if (!(node instanceof HTMLElement) || node.dataset.anyxRevealBound === "1") return;
-        node.dataset.anyxRevealBound = "1";
-        node.style.opacity = "0";
-        node.style.transform = "translate3d(0, 30px, 0)";
-        node.style.filter = "blur(3px)";
-        node.style.transition = "opacity 720ms cubic-bezier(.16,1,.3,1), transform 720ms cubic-bezier(.16,1,.3,1), filter 720ms cubic-bezier(.16,1,.3,1)";
-        node.style.willChange = "opacity, transform, filter";
-        observer.observe(node);
-        fallbackTimers.set(node, window.setTimeout(() => reveal(node), 8000));
-      });
+      timers.delete(element);
     };
 
     observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting && entry.target instanceof HTMLElement) {
-          const element = entry.target;
-          window.requestAnimationFrame(() => reveal(element));
+          window.requestAnimationFrame(() => reveal(entry.target as HTMLElement));
         }
       });
-    }, { threshold: 0.01, rootMargin: "0px 0px -8% 0px" });
+    }, { threshold: 0.01, rootMargin: "0px 0px -6% 0px" });
 
-    attach(document);
-
-    const mutation = new MutationObserver((records) => {
-      records.forEach((record) => {
-        record.addedNodes.forEach((node) => {
-          if (node instanceof HTMLElement) attach(node);
-        });
-      });
+    // Only hide elements after the observer is ready, and guarantee that every
+    // element becomes visible quickly even if a browser fails to report it.
+    elements.forEach((element) => {
+      if (element.dataset.anyxRevealBound === "1") return;
+      element.dataset.anyxRevealBound = "1";
+      element.style.opacity = "0";
+      element.style.transform = "translate3d(0,24px,0)";
+      element.style.filter = "blur(2px)";
+      element.style.transition = "opacity 650ms cubic-bezier(.16,1,.3,1), transform 650ms cubic-bezier(.16,1,.3,1), filter 650ms cubic-bezier(.16,1,.3,1)";
+      element.style.willChange = "opacity, transform, filter";
+      observer?.observe(element);
+      timers.set(element, window.setTimeout(() => reveal(element), 2500));
     });
-    mutation.observe(document.body, { childList: true, subtree: true });
 
     return () => {
-      observer.disconnect();
-      mutation.disconnect();
-      fallbackTimers.forEach((timer) => window.clearTimeout(timer));
-      fallbackTimers.clear();
+      observer?.disconnect();
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.clear();
+      // Route changes/unmounts must never leave content hidden.
+      elements.forEach((element) => {
+        element.style.opacity = "";
+        element.style.transform = "";
+        element.style.filter = "";
+        element.style.transition = "";
+        element.style.willChange = "";
+      });
     };
   }, [pathname]);
 
