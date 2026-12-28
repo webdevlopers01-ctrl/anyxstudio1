@@ -3,11 +3,26 @@
 import { useEffect, useState } from "react";
 
 const HELP_LINES = [
-  "Need help? I’m here! 👋",
-  "Explore our GFX & VFX tools! 🎮",
-  "Want something custom? Start a project! 🚀",
-  "Looking for gaming assets? Check the Shop! ✨",
-  "Need a custom poster or stream overlay? 💡",
+  "Your competitors came here to learn. 💀",
+  "We create. They recreate. 😂",
+  "Stay jealous, we're just getting started. 🔥",
+  "Too creative to compete. 😈",
+  "Your competition called. They're still loading. ⏳",
+  "We don't do ordinary. Try somewhere else. 😏",
+  "Built different. Copied by everyone. 👀",
+  "Don't hate the player, hate the portfolio. 🎮",
+  "Warning: May cause competitor insecurity. 💀",
+  "If excellence hurts, look away. 😎",
+  "Copy karne aaye ho ya seekhne? 😂",
+  "Competition so raha hai, hum chha rahe hain. 🔥",
+  "Jalne wale jalte raho, pixels hum banayenge. 💀",
+  "Unka best, hamara normal hai. 😎",
+  "Bhai design chahiye ya competitor ko sadma? 😂",
+  "Humse comparison? Pehle level toh match karo. 😈",
+  "Trend tum follow karo, trend hum banayenge. 🚀",
+  "Dusron ka clone nahi, ANYX ka zone hai. 💜",
+  "Competitor online hai, par level offline hai. 💀",
+  "Naam yaad rakhna, neend udd sakti hai. 😂",
 ];
 
 type Pose = "idle" | "walk";
