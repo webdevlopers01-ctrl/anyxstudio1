@@ -1103,11 +1103,10 @@ html, body, body * {
   }
 }
 
-/* Final site-wide spacing normalization: remove excessive tracking/word gaps
-   while retaining the compact ANYX wordmark as a deliberate brand treatment. */
+/* Refined site-wide typography: slightly tighter text rhythm without collisions. */
 body *:not(svg):not(path) {
-  letter-spacing: 0 !important;
-  word-spacing: 0 !important;
+  letter-spacing: -0.01em !important;
+  word-spacing: -0.015em !important;
 }
 body h1:not(.anyx-logo):not(.anyx-login-brand),
 body h2:not(.anyx-logo):not(.anyx-login-brand),
@@ -1115,23 +1114,23 @@ body h3:not(.anyx-logo):not(.anyx-login-brand),
 body h4:not(.anyx-logo):not(.anyx-login-brand),
 body h5:not(.anyx-logo):not(.anyx-login-brand),
 body h6:not(.anyx-logo):not(.anyx-login-brand) {
-  line-height: 1.12 !important;
+  line-height: 1.04 !important;
 }
 body p:not(.anyx-logo):not(.anyx-login-brand),
 body li:not(.anyx-logo):not(.anyx-login-brand),
 body blockquote:not(.anyx-logo):not(.anyx-login-brand),
 body figcaption:not(.anyx-logo):not(.anyx-login-brand),
 body dd:not(.anyx-logo):not(.anyx-login-brand) {
-  line-height: 1.6 !important;
+  line-height: 1.48 !important;
 }
 body button:not(.anyx-logo):not(.anyx-login-brand),
 body input:not(.anyx-logo):not(.anyx-login-brand),
 body textarea:not(.anyx-logo):not(.anyx-login-brand),
 body select:not(.anyx-logo):not(.anyx-login-brand),
 body [role="button"] {
-  line-height: 1.35 !important;
+  line-height: 1.25 !important;
 }
-/* The logo's tight wordmark and small studio suffix are intentional. */
+/* Preserve the intentional ANYX wordmark proportions. */
 .anyx-header .anyx-logo span,
 .anyx-login-brand span {
   letter-spacing: -0.08em !important;
