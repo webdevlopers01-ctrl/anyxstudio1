@@ -1071,3 +1071,34 @@ html, body, body * {
     box-shadow: 8px 8px #0753b5 !important;
   }
 }
+
+
+/* Site-wide typography safety pass: keep words intact and prevent collision. */
+:where(h1,h2,h3,h4,h5,h6) {
+  line-height: 1.08 !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0.02em !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  text-wrap: balance;
+}
+:where(p,li,dd,blockquote,figcaption) {
+  line-height: 1.58 !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+:where(a,button,label,small,span,strong,b,em) {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+@media (max-width: 720px) {
+  :where(h1,h2,h3,h4,h5,h6) {
+    line-height: 1.06 !important;
+    letter-spacing: 0 !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+  :where(p,li,dd,blockquote,figcaption) {
+    line-height: 1.62 !important;
+  }
+}
