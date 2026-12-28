@@ -26,9 +26,11 @@ export const metadata: Metadata = {
     title: "ANYX Studio | Gaming Design, GFX, VFX & Creative Services",
     description: "Gaming posters, esports graphics, GFX, VFX, streaming assets and digital creative products by ANYX Studio.",
     locale: "en_IN",
+    images: [{ url: "/anyx-studio-logo.png", width: 1200, height: 630, alt: "ANYX Studio — Gaming, GFX, VFX and Creative Design" }],
   },
   twitter: {
     card: "summary_large_image",
+    images: ["/anyx-studio-logo.png"],
     title: "ANYX Studio | Gaming Design, GFX, VFX & Creative Services",
     description: "Gaming posters, esports graphics, GFX, VFX and streaming assets by ANYX Studio.",
   },
