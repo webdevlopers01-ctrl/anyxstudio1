@@ -1114,14 +1114,14 @@ body h3:not(.anyx-logo):not(.anyx-login-brand),
 body h4:not(.anyx-logo):not(.anyx-login-brand),
 body h5:not(.anyx-logo):not(.anyx-login-brand),
 body h6:not(.anyx-logo):not(.anyx-login-brand) {
-  line-height: 1.04 !important;
+  line-height: 1.06 !important;
 }
 body p:not(.anyx-logo):not(.anyx-login-brand),
 body li:not(.anyx-logo):not(.anyx-login-brand),
 body blockquote:not(.anyx-logo):not(.anyx-login-brand),
 body figcaption:not(.anyx-logo):not(.anyx-login-brand),
 body dd:not(.anyx-logo):not(.anyx-login-brand) {
-  line-height: 1.48 !important;
+  line-height: 1.2 !important;
 }
 body button:not(.anyx-logo):not(.anyx-login-brand),
 body input:not(.anyx-logo):not(.anyx-login-brand),
