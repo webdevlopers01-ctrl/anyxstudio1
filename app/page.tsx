@@ -56,7 +56,7 @@ export default async function Home() {
       `}</style>
       <div className="anyx-client-heading"><h2>CLIENTS WE&apos;VE WORKED WITH</h2><p>A look at the brands and creators we&apos;ve had the pleasure of working with.</p></div>
       <div className="anyx-logo-travel-track" aria-hidden="true">
-        {visibleLogos.length > 0 && [0,1,2,3].map(copy=><div className="anyx-logo-travel-group" key={copy}>{visibleLogos.map((src,index)=><img className="anyx-travel-logo" src={src} alt="" key={`${copy}-${index}`} loading="eager" decoding="async"/>)}</div>)}
+        {visibleLogos.length > 0 && [0,1].map(copy=><div className="anyx-logo-travel-group" key={copy}>{visibleLogos.map((src,index)=><img className="anyx-travel-logo" src={src} alt="" key={`${copy}-${index}`} loading={copy===0 && index<4 ? "eager" : "lazy"} fetchPriority={copy===0 && index<2 ? "high" : "auto"} decoding="async"/>)}</div>)}
       </div>
     </section>
 
