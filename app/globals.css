@@ -965,3 +965,45 @@ html, body, body * {
   font-weight: 700 !important;
   font-synthesis: none;
 }
+
+
+/* Global typography spacing and readability pass — desktop + mobile.
+   Keep the supplied Spotify Mix Bold family while removing cramped tracking
+   and giving every text level a predictable line rhythm. */
+:where(p, li, label, input, textarea, select, button, a, small, span, strong, b, em, blockquote, figcaption, td, th, dt, dd) {
+  letter-spacing: 0.005em;
+  word-spacing: 0.025em;
+}
+:where(p, li, blockquote, figcaption, dd) {
+  line-height: 1.6;
+}
+:where(h1, h2, h3, h4, h5, h6) {
+  letter-spacing: 0.005em !important;
+  word-spacing: 0.015em;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+:where(button, input, textarea, select, .btn, [role="button"]) {
+  line-height: 1.35;
+}
+:where(p, li, a, button, label, small, span) {
+  overflow-wrap: break-word;
+}
+@media (max-width: 720px) {
+  :where(p, li, blockquote, figcaption, dd) {
+    line-height: 1.65;
+  }
+  :where(h1, h2, h3, h4, h5, h6) {
+    line-height: 1.14;
+    letter-spacing: 0 !important;
+  }
+  :where(button, input, textarea, select, .btn, [role="button"]) {
+    letter-spacing: 0 !important;
+  }
+}
+/* Preserve compact proprietary wordmark construction where spacing is intentional. */
+.anyx-header .anyx-logo span,
+.anyx-login-brand span {
+  letter-spacing: -0.08em !important;
+}
