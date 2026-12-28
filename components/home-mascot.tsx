@@ -82,8 +82,11 @@ export function HomeMascot() {
         <div className={"anyx-mascot-bubble " + (bubbleVisible ? "is-visible" : "")} aria-live="polite">
           {HELP_LINES[message]}
         </div>
-        <div className={"anyx-mascot-puppet " + (facing === 1 ? "face-right" : "face-left")} aria-label="Team Lucid mascot walking">
+        <div className={"anyx-mascot-puppet " + (facing === 1 ? "face-right" : "face-left")} aria-label="ANYX mascot walking">
           <div className="anyx-mascot-upper" />
+          <div className="anyx-mascot-arm anyx-mascot-arm-left" />
+          <div className="anyx-mascot-arm anyx-mascot-arm-right" />
+          <div className="anyx-mascot-hip" />
           <div className="anyx-mascot-leg anyx-mascot-leg-left" />
           <div className="anyx-mascot-leg anyx-mascot-leg-right" />
         </div>
