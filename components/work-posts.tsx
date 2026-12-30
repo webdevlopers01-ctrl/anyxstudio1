@@ -3,6 +3,7 @@
 import { ImagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { uploadToImageKit } from "@/lib/imagekit/upload";
 
 type WorkPost = { id: string; title: string; category: string; description: string; media_url: string | null; created_at: string };
 const elevatedRoles = new Set(["owner", "admin"]);
@@ -54,11 +55,8 @@ export function WorkPosts() {
     let uploadedMediaUrl = mediaUrl.trim() || null;
     if (mediaFile) {
       if (!["image/jpeg", "image/png", "image/webp", "video/mp4"].includes(mediaFile.type) || mediaFile.size > 50 * 1024 * 1024) { setError("Use JPG, PNG, WebP or MP4 files under 50 MB."); setSaving(false); return; }
-      const safeName = mediaFile.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-      const path = `${user.id}/${crypto.randomUUID()}-${safeName}`;
-      const { error: uploadError } = await supabase.storage.from("work-media").upload(path, mediaFile, { contentType: mediaFile.type, upsert: false });
-      if (uploadError) { setError("Image upload could not be completed. Please try again."); setSaving(false); return; }
-      uploadedMediaUrl = supabase.storage.from("work-media").getPublicUrl(path).data.publicUrl;
+      try { const uploaded = await uploadToImageKit({ folder: `/anyx/display/${user.id}`, file: mediaFile }); uploadedMediaUrl = uploaded.url; }
+      catch (uploadError) { setError("ImageKit upload failed: " + (uploadError instanceof Error ? uploadError.message : String(uploadError))); setSaving(false); return; }
     }
     const payload = { title, category, description, media_url: uploadedMediaUrl };
     const request = editingPost ? supabase.from("work_posts").update(payload).eq("id", editingPost.id).select("id,title,category,description,media_url,created_at").single() : supabase.from("work_posts").insert({ author_id: user.id, ...payload }).select("id,title,category,description,media_url,created_at").single();
